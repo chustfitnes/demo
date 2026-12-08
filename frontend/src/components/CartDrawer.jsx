@@ -51,6 +51,7 @@ const CartDrawer = () => {
   const [checkoutData, setCheckoutData] = useState({
     customer: '',
     paymentType: 'naqd',
+    paymentMethod: 'naqd', // pul qanday olindi: naqd / karta
     paidAmount: '',
     deliveryAddress: '',
     deliveryDate: '',
@@ -139,6 +140,7 @@ const CartDrawer = () => {
       type: orderType,
       items: orderItems,
       paymentType: checkoutData.paymentType,
+      paymentMethod: checkoutData.paymentMethod,
       paidAmount: checkoutData.paymentType === 'naqd' ? finalTotal : (checkoutData.paymentType === 'nasiya' ? 0 : Number(checkoutData.paidAmount)),
       overrideTotalAmount: customTotal !== '' ? Number(customTotal) : undefined,
       deliveryAddress: checkoutData.deliveryAddress,
@@ -557,6 +559,36 @@ const CartDrawer = () => {
                   </div>
                 </div>
 
+                {checkoutData.paymentType !== 'nasiya' && (
+                  <div>
+                    <label className="text-11 font-[600] text-secondary mb-1.5 uppercase tracking-[0.05em] block">
+                      Pul qanday olindi
+                    </label>
+                    <div className="flex bg-subtle/50 p-1 rounded-[12px] border border-subtle">
+                      {[['naqd', 'Naqd'], ['karta', 'Karta']].map(([value, label]) => (
+                        <label
+                          key={value}
+                          className={`flex-1 h-[34px] flex items-center justify-center rounded-[9px] cursor-pointer transition-all duration-200 text-[13px] ${
+                            checkoutData.paymentMethod === value
+                              ? 'bg-surface shadow-sm border border-subtle/80 text-primary font-[600]'
+                              : 'text-secondary hover:text-primary font-[500] border border-transparent'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value={value}
+                            checked={checkoutData.paymentMethod === value}
+                            onChange={handleCheckoutChange}
+                            className="hidden"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {checkoutData.paymentType === 'qisman' && (
                   <div>
                     <label className={labelClass}>To'lanayotgan summa (so'm)</label>
@@ -681,6 +713,7 @@ const CartDrawer = () => {
           setCheckoutData({
             customer: '',
             paymentType: 'naqd',
+            paymentMethod: 'naqd',
             paidAmount: '',
             deliveryAddress: '',
             deliveryDate: getTodayStr(),

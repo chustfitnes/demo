@@ -34,6 +34,10 @@ exports.createUser = async (req, res) => {
   try {
     const { name, username, password, pin, role, permissions, warehouse } = req.body;
 
+    if (role === 'superadmin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ success: false, message: 'Superadmin yaratish faqat superadminga ruxsat etilgan' });
+    }
+
     const userExists = await User.findOne({ username });
     if (userExists) {
       return res.status(400).json({ success: false, message: 'Bu login (username) band qilingan' });
@@ -70,6 +74,11 @@ exports.updateUser = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Xodim topilmadi' });
     }
 
+    // Admin superadminning ma'lumotini/parolini o'zgartira olmaydi va hech kimni superadmin qila olmaydi
+    if (req.user.role !== 'superadmin' && (user.role === 'superadmin' || role === 'superadmin')) {
+      return res.status(403).json({ success: false, message: "Superadmin ma'lumotlarini faqat superadmin o'zgartira oladi" });
+    }
+
     if (username && username !== user.username) {
         const userExists = await User.findOne({ username });
         if (userExists) {
@@ -87,6 +96,10 @@ exports.updateUser = async (req, res) => {
     
     if (password) {
       user.password = password; // pre-save hook will hash it
+      user.refreshToken = undefined; // parol almashganda eski sessiyalar bekor qilinadi
+    }
+    if (isActive === false) {
+      user.refreshToken = undefined; // bloklangan xodim refresh orqali qayta kira olmasin
     }
 
     await user.save();

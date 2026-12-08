@@ -13,6 +13,14 @@ exports.getPayments = async (req, res) => {
 
     const query = {};
 
+    // Oddiy xodimlar (kassir, omborchi, menejer) faqat o'z filialining to'lovlarini ko'radi
+    if (req.user && !['superadmin', 'admin'].includes(req.user.role)) {
+      if (!req.user.warehouse) {
+        return res.status(200).json({ success: true, data: [], pagination: { total: 0, page: 1, pages: 0, limit: Number(limit) } });
+      }
+      query.warehouse = req.user.warehouse;
+    }
+
     if (customer) query.customer = typeof customer === 'string' ? customer : undefined;
     if (order) query.order = typeof order === 'string' ? order : undefined;
     if (method && method !== 'Barchasi') query.method = typeof method === 'string' ? method : undefined;
@@ -97,6 +105,7 @@ exports.createPayment = async (req, res) => {
         const paymentArray = await Payment.create([{
           order: orderId,
           customer: customerId,
+          warehouse: order.warehouse, // filial bo'yicha hisobot va cheklov uchun
           amount: paymentAmount,
           method,
           notes,
@@ -163,6 +172,7 @@ exports.createPayment = async (req, res) => {
         // Create the payment record
         const paymentArray = await Payment.create([{
           customer: customerId,
+          warehouse: req.user?.warehouse || undefined, // to'lovni qabul qilgan filial
           amount: paymentAmount,
           method,
           notes: notes || (updatedOrders.length > 0

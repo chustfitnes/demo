@@ -36,7 +36,10 @@ const pick = (obj, keys) =>
   }, {});
 
 exports.processOrder = async (orderDataInput, user, io) => {
-  const { items: rawItems, warehouse, customer, status, useCashback } = orderDataInput || {};
+  const { items: rawItems, warehouse, customer, status, useCashback, paymentMethod } = orderDataInput || {};
+  // Boshlang'ich to'lov qanday qabul qilingani (naqd/karta). paymentType (naqd/nasiya/qisman) — bu to'lov
+  // rejasi, usul emas: avval qisman to'lov noto'g'ri "karta" deb yozilardi.
+  const initialPaymentMethod = ['naqd', 'karta'].includes(paymentMethod) ? paymentMethod : 'naqd';
   const orderData = pick(orderDataInput, ORDER_FIELDS);
 
   if (!warehouse || !customer) {
@@ -242,7 +245,7 @@ exports.processOrder = async (orderDataInput, user, io) => {
             customer: order.customer,
             warehouse: warehouse,
             amount: order.paidAmount,
-            method: order.paymentType === 'naqd' ? 'naqd' : 'karta',
+            method: initialPaymentMethod,
             notes: "Boshlang'ich to'lov",
             receivedBy:   user ? user.name  : 'Tizim',    // String (mos kelish)
             receivedById: user ? user._id   : undefined,  // ObjectId (aniq)
