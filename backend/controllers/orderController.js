@@ -131,7 +131,7 @@ exports.createOrder = async (req, res) => {
     const populatedOrder = await processOrder(req.body, req.user, io);
     res.status(201).json({ success: true, data: populatedOrder });
   } catch (error) {
-    if (error.message.includes('Siz faqat') || error.message.includes('Not enough stock') || error.message.includes('Product not found') || error.message.includes('Skladda yetarli')) {
+    if (error.statusCode === 400 || error.message.includes('Siz faqat') || error.message.includes('Not enough stock') || error.message.includes('Product not found') || error.message.includes('Skladda yetarli')) {
       return res.status(400).json({ success: false, message: error.message });
     }
     res.status(500).json({ success: false, message: error.message });

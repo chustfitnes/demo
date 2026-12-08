@@ -20,8 +20,57 @@ const { logAction } = require('../utils/logger');
  * @param {Object} io             — Socket.io instance
  * @returns {Object}              — populated Order document
  */
+// Client xatosi (400) sifatida qaytariladigan xato
+const badRequest = (message) => Object.assign(new Error(message), { statusCode: 400 });
+
+// Clientdan qabul qilinadigan maydonlar (mass-assignment himoyasi).
+// orderNumber, debtAmount, totalCost, seller, returnedQuantity va h.k. faqat server tomonidan hisoblanadi.
+const ORDER_FIELDS = ['type', 'paymentType', 'paidAmount', 'overrideTotalAmount', 'deliveryAddress', 'deliveryDate', 'notes'];
+const ITEM_FIELDS = ['product', 'unit', 'quantity', 'unitPrice', 'discount'];
+const ALLOWED_CREATE_STATUSES = ['pending', 'confirmed'];
+
+const pick = (obj, keys) =>
+  keys.reduce((acc, key) => {
+    if (obj && obj[key] !== undefined) acc[key] = obj[key];
+    return acc;
+  }, {});
+
 exports.processOrder = async (orderDataInput, user, io) => {
-  const { items, warehouse, customer, status, useCashback, ...orderData } = orderDataInput;
+  const { items: rawItems, warehouse, customer, status, useCashback } = orderDataInput || {};
+  const orderData = pick(orderDataInput, ORDER_FIELDS);
+
+  if (!warehouse || !customer) {
+    throw badRequest('Ombor va mijoz tanlanishi shart');
+  }
+  if (!Array.isArray(rawItems) || rawItems.length === 0) {
+    throw badRequest("Buyurtmada kamida bitta mahsulot bo'lishi kerak");
+  }
+  if (status !== undefined && !ALLOWED_CREATE_STATUSES.includes(status)) {
+    throw badRequest(`Yangi buyurtma holati faqat ${ALLOWED_CREATE_STATUSES.join(' yoki ')} bo'lishi mumkin`);
+  }
+
+  const items = rawItems.map((item) => {
+    const clean = pick(item, ITEM_FIELDS);
+    const discount = clean.discount === undefined ? 0 : Number(clean.discount);
+    if (!Number.isFinite(discount) || discount < 0 || discount > 100) {
+      throw badRequest("Chegirma 0 dan 100 foizgacha bo'lishi kerak");
+    }
+    const unitPrice = Number(clean.unitPrice);
+    if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+      throw badRequest("Mahsulot narxi noto'g'ri");
+    }
+    return { ...clean, discount, unitPrice };
+  });
+
+  if (orderData.overrideTotalAmount !== undefined && orderData.overrideTotalAmount !== null) {
+    const override = Number(orderData.overrideTotalAmount);
+    if (!Number.isFinite(override) || override < 0) {
+      throw badRequest("Buyurtma summasi noto'g'ri");
+    }
+    orderData.overrideTotalAmount = Math.round(override);
+  } else {
+    delete orderData.overrideTotalAmount;
+  }
 
   // 1. Warehouse permission check (transaction tashqarisida — o'qish)
   if (user && user.role !== 'superadmin' && user.role !== 'admin') {
@@ -53,6 +102,7 @@ exports.processOrder = async (orderDataInput, user, io) => {
   // 2. Mahsulotlarni tekshirish va birliklarni hisoblash (o'qish — session shart emas)
   let processedItems = [];
   let calculatedTotal = 0;
+  let minAllowedTotal = 0; // Tan narx bo'yicha minimal jami (Order pre-save'dagi totalCost formulasi bilan bir xil)
 
   for (let item of items) {
     const product = await Product.findById(item.product).lean();
@@ -81,20 +131,33 @@ exports.processOrder = async (orderDataInput, user, io) => {
     // API Bypass Himoyasi: Narxni bazadagi tan narx bilan tekshirish
     const effectiveUnitPrice = Math.round(item.unitPrice * (1 - (item.discount || 0) / 100));
     if (user && user.role !== 'superadmin' && product.costPrice && effectiveUnitPrice < product.costPrice) {
-      throw new Error(
+      throw badRequest(
         `Xavfsizlik tizimi: "${product.brand || product.artikul}" mahsulotini tan narxidan (${product.costPrice} so'm) arzon sota olmaysiz! Ruxsat etilmagan operatsiya.`
       );
     }
 
     const itemSubtotal = Math.round(effectiveUnitPrice * item.quantity);
     calculatedTotal += itemSubtotal;
+    minAllowedTotal += Math.round((product.costPrice || 0) * item.quantity);
   }
 
   const customerDoc = await Customer.findById(customer).lean();
   if (!customerDoc) throw new Error('Customer not found');
 
+  // API Bypass Himoyasi: qo'lda kiritilgan jami summa ham tan narxdan past bo'lmasin
+  // (aks holda overrideTotalAmount: 0 bilan tovar bepul chiqib ketadi)
+  if (
+    orderData.overrideTotalAmount !== undefined &&
+    user && user.role !== 'superadmin' &&
+    orderData.overrideTotalAmount < minAllowedTotal
+  ) {
+    throw badRequest(
+      `Xavfsizlik tizimi: buyurtma summasi (${orderData.overrideTotalAmount} so'm) tan narxlar yig'indisidan (${minAllowedTotal} so'm) past bo'lishi mumkin emas!`
+    );
+  }
+
   let finalTotal = orderData.overrideTotalAmount !== undefined
-    ? Math.round(Number(orderData.overrideTotalAmount))
+    ? orderData.overrideTotalAmount
     : calculatedTotal;
 
   // 3. Cashback hisoblash (o'qish — session shart emas)

@@ -60,12 +60,20 @@ exports.getAllWarehouses = async (req, res) => {
   }
 };
 
+// Faqat ruxsat etilgan maydonlar (mass-assignment himoyasi: isActive, _id va h.k. clientdan kelmasin)
+const WAREHOUSE_FIELDS = ['name', 'location', 'description', 'capacity', 'color', 'telegramChatId'];
+const pickWarehouseFields = (body = {}) =>
+  WAREHOUSE_FIELDS.reduce((acc, key) => {
+    if (body[key] !== undefined) acc[key] = body[key];
+    return acc;
+  }, {});
+
 // @desc    Create warehouse
 // @route   POST /api/warehouses
-// @access  Public
+// @access  Private (superadmin/admin/manager)
 exports.createWarehouse = async (req, res) => {
   try {
-    const warehouse = await Warehouse.create(req.body);
+    const warehouse = await Warehouse.create(pickWarehouseFields(req.body));
     req.app.get('io').emit('warehouse:created', warehouse);
     res.status(201).json({ success: true, data: warehouse });
   } catch (error) {
@@ -75,10 +83,10 @@ exports.createWarehouse = async (req, res) => {
 
 // @desc    Update warehouse
 // @route   PUT /api/warehouses/:id
-// @access  Public
+// @access  Private (superadmin/admin/manager)
 exports.updateWarehouse = async (req, res) => {
   try {
-    const warehouse = await Warehouse.findByIdAndUpdate(req.params.id, req.body, {
+    const warehouse = await Warehouse.findByIdAndUpdate(req.params.id, pickWarehouseFields(req.body), {
       new: true,
       runValidators: true,
     });

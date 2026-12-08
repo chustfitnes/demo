@@ -6,13 +6,17 @@ const {
   updateWarehouse,
   deleteWarehouse
 } = require('../controllers/warehouseController');
+const { authorize } = require('../middleware/authMiddleware');
+
+// Ombor yaratish/tahrirlash/o'chirish — frontend'dagi /warehouses sahifa ruxsati bilan bir xil
+const canManageWarehouses = authorize('superadmin', 'admin', 'manager');
 
 router.route('/')
   .get(getAllWarehouses)
-  .post(createWarehouse);
+  .post(canManageWarehouses, createWarehouse);
 
 router.route('/:id')
-  .put(updateWarehouse)
-  .delete(deleteWarehouse);
+  .put(canManageWarehouses, updateWarehouse)
+  .delete(canManageWarehouses, deleteWarehouse);
 
 module.exports = router;

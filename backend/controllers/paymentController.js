@@ -263,11 +263,13 @@ exports.getCustomerPayments = async (req, res) => {
 // @access  Private
 exports.deletePayment = async (req, res) => {
   const session = await mongoose.startSession();
+  let deletedPayment = null;
   try {
     await session.withTransaction(async () => {
       const payment = await Payment.findById(req.params.id).session(session);
       if (!payment) throw new Error("To'lov topilmadi");
-      
+      deletedPayment = payment;
+
       await Customer.findByIdAndUpdate(payment.customer, {
         $inc: { totalDebt: payment.amount }
       }, { session });
@@ -311,6 +313,13 @@ exports.deletePayment = async (req, res) => {
     // Clear cache
     const { clearDashboardCache } = require('../controllers/orderController');
     clearDashboardCache();
+
+    if (deletedPayment) {
+      await logAction(
+        req, 'DELETE', 'Payment', deletedPayment._id,
+        `To'lov o'chirildi: ${deletedPayment.amount} so'm (mijoz qarzi shu summaga oshdi)`
+      );
+    }
 
     res.status(200).json({ success: true, message: "To'lov o'chirildi" });
   } catch (error) {

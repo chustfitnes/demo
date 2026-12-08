@@ -27,13 +27,29 @@ const generateRefreshToken = (id) => {
 /**
  * Refresh token'ni HttpOnly secure cookie'ga yozish.
  */
+// Cookie yo'li '/api/auth' — /refresh va /logout ikkalasiga ham yuboriladi.
+// (Avval '/api/auth/refresh' edi: logout cookie'ni olmasdi va bazadagi token o'chmasdi.)
+const REFRESH_COOKIE_PATH = '/api/auth';
+const LEGACY_REFRESH_COOKIE_PATH = '/api/auth/refresh';
+
+const refreshCookieOptions = (path) => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  path,
+});
+
+const clearRefreshTokenCookies = (res) => {
+  res.clearCookie('crm_refresh_token', refreshCookieOptions(REFRESH_COOKIE_PATH));
+  res.clearCookie('crm_refresh_token', refreshCookieOptions(LEGACY_REFRESH_COOKIE_PATH));
+};
+
 const setRefreshTokenCookie = (res, token) => {
+  // Eski yo'ldagi cookie qolib ketsa, /refresh'ga birinchi bo'lib u yuborilib, eskirgan token sabab chiqarib yuborardi
+  res.clearCookie('crm_refresh_token', refreshCookieOptions(LEGACY_REFRESH_COOKIE_PATH));
   res.cookie('crm_refresh_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    ...refreshCookieOptions(REFRESH_COOKIE_PATH),
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 kun (ms)
-    path: '/api/auth/refresh',
   });
 };
 
@@ -99,11 +115,12 @@ exports.loginPin = async (req, res) => {
   try {
     const { pin } = req.body;
 
-    if (!pin) {
+    if (!pin || (typeof pin !== 'string' && typeof pin !== 'number')) {
       return res.status(400).json({ success: false, message: 'PIN kodni kiriting' });
     }
 
-    const user = await User.findOne({ pin }).populate('warehouse');
+    // PIN bazada hash ko'rinishida saqlanadi (utils/pinCrypto.js)
+    const user = await User.findOne({ pin: User.hashPin(String(pin).trim()) }).populate('warehouse');
 
     if (!user || !user.isActive) {
       return res.status(401).json({ success: false, message: "PIN kod noto'g'ri yoki xodim bloklangan" });
@@ -213,12 +230,7 @@ exports.logout = async (req, res) => {
     }
   }
 
-  res.clearCookie('crm_refresh_token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-    path: '/api/auth/refresh',
-  });
+  clearRefreshTokenCookies(res);
   res.status(200).json({ success: true, message: 'Tizimdan chiqildi' });
 };
 

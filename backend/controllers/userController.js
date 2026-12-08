@@ -2,13 +2,26 @@ const User = require('../models/User');
 const { logAction } = require('../utils/logger');
 const bcrypt = require('bcryptjs');
 
+// Duplicate PIN xatosida hash qiymatini emas, tushunarli xabar qaytarish
+const userErrorMessage = (error) =>
+  error && error.code === 11000 && error.keyPattern && error.keyPattern.pin
+    ? 'Bu PIN kod boshqa xodimga biriktirilgan. Boshqa PIN tanlang.'
+    : error.message;
+
 // @desc    Get all users (employees)
 // @route   GET /api/users
 // @access  Private (Admin/Superadmin)
 exports.getUsers = async (req, res) => {
   try {
-    const users = await User.find({ isActive: true }).select('-password +pin').populate('warehouse').sort({ createdAt: -1 });
-    res.status(200).json({ success: true, data: users });
+    const users = await User.find({ isActive: true }).select('-password +pinEnc').populate('warehouse').sort({ createdAt: -1 });
+    // PIN bazada hash qilingan — admin uchun shifrlangan nusxadan ochib beriladi
+    const data = users.map((u) => {
+      const obj = u.toObject();
+      obj.pin = u.getPlainPin() || null;
+      delete obj.pinEnc;
+      return obj;
+    });
+    res.status(200).json({ success: true, data });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -41,7 +54,7 @@ exports.createUser = async (req, res) => {
 
     res.status(201).json({ success: true, data: userResponse });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: userErrorMessage(error) });
   }
 };
 
@@ -84,7 +97,7 @@ exports.updateUser = async (req, res) => {
 
     res.status(200).json({ success: true, data: updatedUser });
   } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: userErrorMessage(error) });
   }
 };
 

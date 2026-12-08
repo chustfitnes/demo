@@ -9,9 +9,10 @@ const {
   getDebtors,
   recalculateAllDebts
 } = require('../controllers/customerController');
+const { authorize, authorizeWithPermission } = require('../middleware/authMiddleware');
 
 router.get('/debtors', getDebtors);
-router.post('/recalculate-debts', recalculateAllDebts);
+router.post('/recalculate-debts', authorize('superadmin', 'admin'), recalculateAllDebts);
 
 router.route('/')
   .get(getCustomers)
@@ -20,6 +21,6 @@ router.route('/')
 router.route('/:id')
   .get(getCustomer)
   .put(updateCustomer)
-  .delete(deleteCustomer);
+  .delete(authorizeWithPermission('manage_customers'), deleteCustomer);
 
 module.exports = router;

@@ -1,18 +1,36 @@
 const os = require('os');
+const crypto = require('crypto');
 const mongoose = require('mongoose');
+
+/**
+ * Monitor parolini tekshiradi. Kodda standart parol YO'Q:
+ * MONITOR_PASSWORD .env'da o'rnatilmagan bo'lsa, monitoring o'chiq (503).
+ * Taqqoslash timing-safe (vaqt bo'yicha parolni taxmin qilishning oldini oladi).
+ * @returns {boolean} true — ruxsat berildi; false — javob allaqachon yuborildi
+ */
+const checkMonitorPassword = (req, res) => {
+  const validPassword = process.env.MONITOR_PASSWORD;
+  if (!validPassword) {
+    res.status(503).json({ success: false, message: "Monitoring o'chirilgan: serverda MONITOR_PASSWORD o'rnatilmagan." });
+    return false;
+  }
+
+  const received = String(req.headers['x-monitor-password'] || '');
+  const a = crypto.createHash('sha256').update(received).digest();
+  const b = crypto.createHash('sha256').update(validPassword).digest();
+  if (!crypto.timingSafeEqual(a, b)) {
+    res.status(401).json({ success: false, message: 'Ruxsat etilmagan! Noto\'g\'ri parol.' });
+    return false;
+  }
+  return true;
+};
 
 // @desc    Get complete system health stats
 // @route   GET /api/system/health
 // @access  Private (Requires specific password header)
 exports.getSystemHealth = async (req, res) => {
   try {
-    const password = req.headers['x-monitor-password'];
-    // Default password if not set in .env
-    const validPassword = process.env.MONITOR_PASSWORD || 'AdminSenior2026';
-
-    if (password !== validPassword) {
-      return res.status(401).json({ success: false, message: 'Ruxsat etilmagan! Noto\'g\'ri parol.' });
-    }
+    if (!checkMonitorPassword(req, res)) return;
 
     // 1. Server Uptime & Process Stats
     const uptimeSeconds = process.uptime();
@@ -81,12 +99,7 @@ exports.getSystemHealth = async (req, res) => {
 // @access  Private (Requires specific password header)
 exports.getSystemAiDiagnostics = async (req, res) => {
   try {
-    const password = req.headers['x-monitor-password'];
-    const validPassword = process.env.MONITOR_PASSWORD || 'AdminSenior2026';
-
-    if (password !== validPassword) {
-      return res.status(401).json({ success: false, message: 'Ruxsat etilmagan! Noto\'g\'ri parol.' });
-    }
+    if (!checkMonitorPassword(req, res)) return;
 
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {

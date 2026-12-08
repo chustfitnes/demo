@@ -7,7 +7,7 @@ const generateUniquePin = async () => {
   let pin;
   while (!isUnique) {
     pin = Math.floor(10000 + Math.random() * 90000).toString(); // 5 digit pin
-    const exists = await User.findOne({ pin });
+    const exists = await User.findOne({ pin: User.hashPin(pin) }); // PIN bazada hash ko'rinishida
     if (!exists) {
       isUnique = true;
     }

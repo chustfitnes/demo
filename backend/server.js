@@ -129,7 +129,10 @@ mongoose
       const userCount = await User.countDocuments();
       if (userCount === 0) {
         const defaultUsername = process.env.DEFAULT_ADMIN_USERNAME || 'admin';
-        const defaultPassword = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@123!';
+        // Kodda standart parol yo'q: ENV berilmasa — bir martalik tasodifiy parol yaratiladi
+        // va faqat server konsoliga bir marta chiqariladi. Kirgandan so'ng darhol almashtiring.
+        const envPassword = process.env.DEFAULT_ADMIN_PASSWORD;
+        const defaultPassword = envPassword || require('crypto').randomBytes(12).toString('base64url');
         await User.create({
           name: 'Super Admin',
           username: defaultUsername,
@@ -137,10 +140,24 @@ mongoose
           role: 'superadmin',
           permissions: ['manage_products', 'manage_orders', 'manage_customers', 'manage_returns', 'manage_finances']
         });
-        console.log(`✅ Default superadmin yaratildi: ${defaultUsername} / [ENV: DEFAULT_ADMIN_PASSWORD]`);
+        if (envPassword) {
+          console.log(`✅ Default superadmin yaratildi: ${defaultUsername} / [ENV: DEFAULT_ADMIN_PASSWORD]`);
+        } else {
+          console.warn(`✅ Default superadmin yaratildi: ${defaultUsername} / bir martalik parol: ${defaultPassword}`);
+          console.warn('⚠️  Bu parolni darhol almashtiring yoki keyingi safar DEFAULT_ADMIN_PASSWORD ni .env da bering.');
+        }
       }
     } catch (err) {
       console.error('Error auto-creating admin:', err.message);
+    }
+
+    // Eski (ochiq matndagi) PIN kodlarni hash ko'rinishiga o'tkazish — idempotent
+    try {
+      const { migratePlaintextPins } = require('./utils/pinCrypto');
+      const migrated = await migratePlaintextPins();
+      if (migrated > 0) console.log(`🔐 ${migrated} ta xodim PIN kodi hash ko'rinishiga o'tkazildi`);
+    } catch (err) {
+      console.error('PIN migratsiya xatosi:', err.message);
     }
 
     // Start server only after DB and Telegram bot are ready
@@ -326,7 +343,16 @@ app.use('/api/transfers', protect, transferRoutes);
 app.use('/api/users', protect, userRoutes);
 app.use('/api/audit-logs', protect, auditLogRoutes);
 app.use('/api/push', protect, pushRoutes);
-app.use('/api/system', systemRoutes);
+// Monitoring sahifasi login'siz (faqat MONITOR_PASSWORD bilan) — parolni taxmin qilishga qarshi limit
+const monitorLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true, // faqat noto'g'ri parollar sanaladi (sahifa har 5 soniyada so'rov yuboradi)
+  message: { success: false, message: "Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring." },
+});
+app.use('/api/system', monitorLimiter, systemRoutes);
 
 // ─── Telegram Webhook Route ──────────────────────────────────────────────────
 app.post('/api/telegram-webhook', async (req, res) => {
