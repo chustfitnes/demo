@@ -403,21 +403,10 @@ exports.exportFullDatabaseExcel = async (req, res) => {
 
 exports.exportFullDatabaseJson = async (req, res) => {
   try {
-    const products = await Product.find().lean();
-    const customers = await Customer.find().lean();
-    const orders = await Order.find().lean();
-    const payments = await Payment.find().lean();
-    
-    const backupData = {
-      timestamp: new Date().toISOString(),
-      version: "1.0",
-      data: {
-        products,
-        customers,
-        orders,
-        payments
-      }
-    };
+    // To'liq zaxira (v2): omborlar, xodimlar, qaytarishlar, transferlar, hisoblagichlar ham kiradi.
+    // restoreBackup.js bilan tiklanadi.
+    const { buildBackupData } = require('../utils/backup');
+    const backupData = await buildBackupData();
 
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="CRM_Backup_${new Date().toISOString().split('T')[0]}.json"`);

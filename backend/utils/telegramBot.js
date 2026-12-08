@@ -693,27 +693,40 @@ exports.sendReceiptPhoto = async (order, base64Image) => {
 /**
  * ─── Hujjat (Document) jo'natish faqat Adminga ──────────────────────────────
  */
-exports.sendDocumentToAdmin = async (buffer, filename, caption) => {
+/**
+ * Admin hujjatlari (zaxira) kimga yuboriladi:
+ *   1. TELEGRAM_ADMIN_CHAT_ID — har doim (asosiy egasi; bazadagi obunachilarga bog'liq emas,
+ *      shuning uchun baza yo'qolsa ham zaxira egasiga borgan bo'ladi)
+ *   2. Tasdiqlangan shaxsiy obunachilar (guruhlar emas)
+ *   3. Yuqoridagilar bo'lmasa — TELEGRAM_CHAT_ID
+ */
+const getAdminDocumentChatIds = async () => {
+  const chatIds = new Set();
+  if (process.env.TELEGRAM_ADMIN_CHAT_ID) chatIds.add(String(process.env.TELEGRAM_ADMIN_CHAT_ID));
+
+  const subscribers = await TelegramSubscriber.find({ isActive: true, isApproved: true }).lean();
+  subscribers.forEach(sub => {
+    // Guruhlar odatda manfiy ID ga ega. Faqat admin (shaxsiy) bo'lsa
+    if (sub.chatId && !sub.chatId.startsWith('-')) {
+      chatIds.add(sub.chatId);
+    }
+  });
+
+  const globalChat = process.env.TELEGRAM_CHAT_ID;
+  if (globalChat && chatIds.size === 0) {
+    chatIds.add(globalChat);
+  }
+  return [...chatIds];
+};
+exports.getAdminDocumentChatIds = getAdminDocumentChatIds;
+
+exports.sendDocumentToAdmin = async (buffer, filename, caption, mimeType = 'application/json') => {
   try {
     const token = process.env.TELEGRAM_BOT_TOKEN;
     if (!token) return false;
 
-    // Faqat xususiy botga ulangan (guruh bo'lmagan) adminlarga (yoki global chatga) yuboramiz.
-    const chatIds = new Set();
-    const subscribers = await TelegramSubscriber.find({ isActive: true, isApproved: true }).lean();
-    subscribers.forEach(sub => {
-      // Guruhlar odatda manfiy ID ga ega. Faqat admin (shaxsiy) bo'lsa
-      if (sub.chatId && !sub.chatId.startsWith('-')) {
-        chatIds.add(sub.chatId);
-      }
-    });
-
-    const globalChat = process.env.TELEGRAM_CHAT_ID;
-    if (globalChat && chatIds.size === 0) {
-      chatIds.add(globalChat);
-    }
-
-    if (chatIds.size === 0) return false;
+    const chatIds = await getAdminDocumentChatIds();
+    if (chatIds.length === 0) return false;
 
     let successCount = 0;
     for (const chatId of chatIds) {
@@ -721,7 +734,7 @@ exports.sendDocumentToAdmin = async (buffer, filename, caption) => {
         const url = `https://api.telegram.org/bot${token}/sendDocument`;
         const formData = new FormData();
         formData.append('chat_id', chatId);
-        formData.append('document', new Blob([buffer], { type: 'application/json' }), filename);
+        formData.append('document', new Blob([buffer], { type: mimeType }), filename);
         if (caption) formData.append('caption', caption);
         formData.append('parse_mode', 'HTML');
         
@@ -729,7 +742,8 @@ exports.sendDocumentToAdmin = async (buffer, filename, caption) => {
         if (response.ok) {
           successCount++;
         } else {
-          console.warn(`Telegram hujjat yuborishda xato (${chatId}):`, response.statusText);
+          const body = await response.text().catch(() => '');
+          console.warn(`Telegram hujjat yuborishda xato (${chatId}): ${response.status} ${body.slice(0, 200)}`);
         }
       });
     }
