@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useCreateCustomer, useUpdateCustomer } from '../hooks/useCustomers';
+import Button from './ui/Button';
 
 const CustomerModal = ({ isOpen, onClose, customer = null }) => {
   const createMutation = useCreateCustomer();
@@ -39,7 +40,7 @@ const CustomerModal = ({ isOpen, onClose, customer = null }) => {
     }
   };
 
-  const isLoading = createMutation.isLoading || updateMutation.isLoading;
+  const isLoading = createMutation.isPending || updateMutation.isPending;
 
   const inputClass = "w-full h-[42px] bg-surface hover:bg-raised border border-subtle hover:border-default rounded-xl px-4 text-[14px] text-primary focus:border-focus focus:bg-app focus:shadow-[0_0_0_4px_var(--bg-subtle)] outline-none transition-all duration-200 shadow-sm";
   const labelClass = "block text-12 font-[500] text-secondary mb-1.5 tracking-[0.01em]";
@@ -56,7 +57,7 @@ const CustomerModal = ({ isOpen, onClose, customer = null }) => {
         {/* Header */}
         <div className="h-14 px-5 sm:px-6 border-b border-subtle flex items-center justify-between shrink-0">
           <h2 className="text-15 font-[600] text-primary">{customer ? 'Mijozni tahrirlash' : 'Yangi mijoz'}</h2>
-          <button type="button" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors cursor-pointer">
+          <button aria-label="Yopish" title="Yopish" type="button" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors cursor-pointer">
             <X className="w-[16px] h-[16px]" strokeWidth={1.5} />
           </button>
         </div>
@@ -103,12 +104,12 @@ const CustomerModal = ({ isOpen, onClose, customer = null }) => {
         </form>
 
         <div className="min-h-[64px] pb-safe px-5 sm:px-6 border-t border-subtle flex items-center justify-end gap-3 shrink-0 bg-surface">
-          <button type="button" onClick={onClose} className="h-9 px-4 rounded-md text-13 font-[500] text-primary border border-default hover:bg-subtle transition-colors cursor-pointer">
+          <Button variant="secondary" onClick={onClose}>
             Bekor qilish
-          </button>
-          <button type="submit" form="customer-form" disabled={isLoading} className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover transition-colors disabled:opacity-50 cursor-pointer">
-            {isLoading ? 'Saqlanmoqda...' : 'Saqlash'}
-          </button>
+          </Button>
+          <Button type="submit" form="customer-form" loading={isLoading} haptic="medium">
+            Saqlash
+          </Button>
         </div>
       </div>
     </div>,

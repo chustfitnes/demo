@@ -88,7 +88,7 @@ const ImageViewerModal = ({ images = [], initialIndex = 0, onClose }) => {
         <div className="text-white/80 font-medium text-sm">
           {currentIndex + 1} / {images.length}
         </div>
-        <button 
+        <button aria-label="Yopish" title="Yopish" 
           onClick={onClose}
           className="w-10 h-10 flex items-center justify-center bg-white/10 hover:bg-white/20 active:scale-95 transition-all rounded-full text-white"
         >
@@ -119,14 +119,14 @@ const ImageViewerModal = ({ images = [], initialIndex = 0, onClose }) => {
       {/* Desktop Navigation Arrows (hidden on mobile) */}
       {images.length > 1 && (
         <>
-          <button 
+          <button aria-label="Oldingi rasm" title="Oldingi rasm" 
             onClick={handlePrevClick}
             disabled={currentIndex === 0}
             className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white disabled:opacity-0 transition-all z-[101]"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
-          <button 
+          <button aria-label="Keyingi rasm" title="Keyingi rasm" 
             onClick={handleNext}
             disabled={currentIndex === images.length - 1}
             className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white disabled:opacity-0 transition-all z-[101]"

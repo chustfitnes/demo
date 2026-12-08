@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { Delete, RefreshCw } from 'lucide-react';
 import PullToRefresh from '../components/PullToRefresh';
 import { useBranding } from '../contexts/BrandingContext';
+import { haptics } from '../utils/haptics';
 
 const LoginPage = () => {
   const [pin, setPin] = useState('');
@@ -43,6 +44,10 @@ const LoginPage = () => {
         triggerError();
       }
     } catch (error) {
+      // Tarmoq xatosini api/index.js o'zi ko'rsatadi; bu yerda faqat cheklov (429) haqida aytamiz
+      if (error.response?.status === 429) {
+        toast.error(error.response.data?.message || "Juda ko'p urinish. Birozdan so'ng qayta urining.");
+      }
       triggerError();
     } finally {
       setIsLoading(false);
@@ -50,6 +55,7 @@ const LoginPage = () => {
   };
 
   const triggerError = () => {
+    haptics.warning();
     setErrorShake(true);
     setTimeout(() => {
       setErrorShake(false);
@@ -95,6 +101,23 @@ const LoginPage = () => {
     }
   };
 
+  // Kompyuterda PIN ni klaviaturadan ham terish mumkin (0-9, Backspace)
+  useEffect(() => {
+    if (useAdminLogin) return;
+    const onKey = (e) => {
+      if (isLoading || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^[0-9]$/.test(e.key)) {
+        setPin(prev => (prev.length < PIN_LENGTH ? prev + e.key : prev));
+      } else if (e.key === 'Backspace') {
+        setPin(prev => prev.slice(0, -1));
+      } else if (e.key === 'Escape') {
+        setPin('');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [useAdminLogin, isLoading]);
+
   const inputClass = "w-full h-[54px] bg-surface border border-subtle focus:border-focus focus:shadow-[0_0_0_3px_var(--bg-subtle)] rounded-[16px] px-5 text-[16px] text-primary outline-none transition-all duration-200 font-medium";
 
   return (
@@ -137,7 +160,7 @@ const LoginPage = () => {
         </div>
 
         {!useAdminLogin ? (
-          <div className="flex flex-col items-center w-full animate-in fade-in zoom-in-[0.98] duration-300">
+          <div className="flex flex-col items-center w-full animate-in fade-in zoom-in-98 duration-300">
             {/* PIN Dots (iOS Hollow/Filled circles) */}
             <div className={`flex gap-[20px] mb-8 h-4 items-center justify-center ${errorShake ? 'animate-shake' : ''}`}>
               {Array.from({ length: PIN_LENGTH }).map((_, i) => (
@@ -172,7 +195,7 @@ const LoginPage = () => {
               >
                 0
               </button>
-              <button
+              <button aria-label="Oxirgi raqamni o'chirish" title="Oxirgi raqamni o'chirish"
                 onPointerDown={handleDelete}
                 disabled={isLoading || pin.length === 0}
                 className="w-[70px] h-[70px] rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-raised transition-all duration-75 active:scale-95 disabled:opacity-0 select-none touch-manipulation"
@@ -222,8 +245,10 @@ const LoginPage = () => {
               <button 
                 type="submit" 
                 disabled={isLoading}
-                className="w-full h-[54px] mt-2 bg-accent text-inverse rounded-[16px] text-[16px] font-[600] hover:bg-accent-hover transition-all disabled:opacity-50 active:scale-[0.98] shadow-md"
+                aria-busy={isLoading}
+                className="w-full h-[54px] mt-2 bg-accent text-inverse rounded-[16px] text-[16px] font-[600] hover:bg-accent-hover disabled:opacity-50 shadow-md flex items-center justify-center gap-2"
               >
+                {isLoading && <span className="w-4 h-4 rounded-full border-2 border-current border-r-transparent animate-spin" />}
                 {isLoading ? 'Kirilmoqda...' : 'Kirish'}
               </button>
             </form>

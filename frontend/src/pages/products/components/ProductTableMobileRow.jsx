@@ -48,7 +48,7 @@ const ProductTableMobileRow = React.forwardRef(({
         
         {/* Menu (Vertical Top Right) */}
         <div className="absolute top-1.5 right-2 flex items-center gap-0.5">
-          <button
+          <button aria-label="Amallar" title="Amallar"
             onClick={() => toggleDropdown(`mobile-${product._id}`)}
             className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-primary hover:bg-subtle active:scale-95 transition-all"
           >
@@ -136,7 +136,7 @@ const ProductTableMobileRow = React.forwardRef(({
         
         {/* Qty counter */}
         <div className="w-[96px] shrink-0 flex items-center bg-subtle border border-subtle rounded-lg h-8 overflow-hidden justify-between">
-          <button
+          <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
             type="button"
             disabled={mobileRemaining <= 0 || mobileQty <= 1}
             onClick={() => handleQtyChange(product._id, mobileQty - 1, mobileRemaining)}
@@ -154,7 +154,7 @@ const ProductTableMobileRow = React.forwardRef(({
             }}
             className="flex-1 w-full text-center text-[13px] font-[700] text-primary font-mono bg-transparent border-0 outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
-          <button
+          <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
             type="button"
             disabled={mobileRemaining <= 0 || (mobileQty !== '' && mobileQty >= mobileRemaining)}
             onClick={() => handleQtyChange(product._id, (parseInt(mobileQty) || 0) + 1, mobileRemaining)}

@@ -5,6 +5,7 @@ import { useProducts } from '../hooks/useProducts';
 import { formatUZS, formatShort } from '../utils/format';
 import toast from 'react-hot-toast';
 import ConfirmModal from '../components/ConfirmModal';
+import Button from '../components/ui/Button';
 
 /* ─────────────────────────────────────
    Reusable Bottom-Sheet Modal wrapper
@@ -28,7 +29,7 @@ const WarehouseModal = ({ isOpen, onClose, title, icon: Icon, children }) => {
             {Icon && <Icon className="w-[18px] h-[18px] text-accent" strokeWidth={1.5} />}
             {title}
           </h2>
-          <button
+          <button aria-label="Yopish" title="Yopish"
             type="button"
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors cursor-pointer"
@@ -370,20 +371,12 @@ const WarehousesPage = () => {
           </div>
 
           <div className="pt-3 flex justify-end gap-2.5 border-t border-subtle">
-            <button
-              type="button"
-              onClick={() => setIsAddModalOpen(false)}
-              className="h-9 px-4 rounded-md text-13 font-[500] text-primary border border-default hover:bg-subtle active:scale-95 transition-all cursor-pointer"
-            >
+            <Button variant="secondary" onClick={() => setIsAddModalOpen(false)}>
               Bekor qilish
-            </button>
-            <button
-              type="submit"
-              disabled={createWarehouseMutation.isPending}
-              className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
-            >
-              {createWarehouseMutation.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
-            </button>
+            </Button>
+            <Button type="submit" loading={createWarehouseMutation.isPending} haptic="medium">
+              Saqlash
+            </Button>
           </div>
         </form>
       </WarehouseModal>
@@ -458,20 +451,12 @@ const WarehousesPage = () => {
           </div>
 
           <div className="pt-3 flex justify-end gap-2.5 border-t border-subtle">
-            <button
-              type="button"
-              onClick={() => setIsEditModalOpen(false)}
-              className="h-9 px-4 rounded-md text-13 font-[500] text-primary border border-default hover:bg-subtle active:scale-95 transition-all cursor-pointer"
-            >
+            <Button variant="secondary" onClick={() => setIsEditModalOpen(false)}>
               Bekor qilish
-            </button>
-            <button
-              type="submit"
-              disabled={updateWarehouseMutation.isPending}
-              className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
-            >
-              {updateWarehouseMutation.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
-            </button>
+            </Button>
+            <Button type="submit" loading={updateWarehouseMutation.isPending} haptic="medium">
+              Saqlash
+            </Button>
           </div>
         </form>
       </WarehouseModal>

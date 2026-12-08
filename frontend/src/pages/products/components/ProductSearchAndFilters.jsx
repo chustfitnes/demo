@@ -305,13 +305,13 @@ const ProductSearchAndFilters = ({
         {/* Layout Mode switcher */}
         <div className="flex items-center bg-subtle border border-subtle rounded-xl p-1 h-[42px] shrink-0 relative w-[86px] shadow-sm">
           <div className={`absolute top-1 bottom-1 w-[38px] bg-surface border border-subtle rounded-[8px] transition-all duration-300 shadow-sm ${viewMode === 'grid' ? 'left-1' : 'left-[42px]'}`} />
-          <button 
+          <button aria-label="Katak ko'rinishi" title="Katak ko'rinishi" 
             onClick={() => setViewMode('grid')} 
             className={`relative z-10 w-[38px] h-full flex items-center justify-center transition-colors duration-200 ${viewMode === 'grid' ? 'text-primary' : 'text-tertiary hover:text-secondary'}`}
           >
             <LayoutGrid className="w-4 h-4" strokeWidth={1.5} />
           </button>
-          <button 
+          <button aria-label="Ro'yxat ko'rinishi" title="Ro'yxat ko'rinishi" 
             onClick={() => setViewMode('table')} 
             className={`relative z-10 w-[38px] h-full flex items-center justify-center transition-colors duration-200 ${viewMode === 'table' ? 'text-primary' : 'text-tertiary hover:text-secondary'}`}
           >

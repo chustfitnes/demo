@@ -153,7 +153,7 @@ const AiOrderParserModal = ({ isOpen, onClose, cartWarehouse }) => {
             </div>
             <h2 className="text-[17px] font-semibold text-primary tracking-tight">AI Buyurtma Yig'uvchi</h2>
           </div>
-          <button onClick={onClose} className="text-tertiary hover:text-primary transition-colors active:scale-95 p-1 rounded-full hover:bg-raised">
+          <button aria-label="Yopish" title="Yopish" onClick={onClose} className="text-tertiary hover:text-primary transition-colors active:scale-95 p-1 rounded-full hover:bg-raised">
             <X className="w-5 h-5" />
           </button>
         </div>

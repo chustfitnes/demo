@@ -74,7 +74,7 @@ const PwaUpdater = () => {
                 : 'Ilovaning yangi versiyasi yuklab olindi. O\'zgarishlarni ko\'rish uchun yangilang.'}
             </p>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={close}
             disabled={isUpdating}
             className="p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-white/10 rounded-full shrink-0 disabled:opacity-50"

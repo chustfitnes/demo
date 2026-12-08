@@ -286,7 +286,7 @@ const DatabaseManager = () => {
                 <ShieldAlert className="w-5 h-5" /> 
                 Tozalashni tasdiqlang
               </div>
-              <button 
+              <button aria-label="Bekor qilish" title="Bekor qilish" 
                 onClick={() => {
                   setSelectedDomain(null);
                   setPassword('');
@@ -361,11 +361,11 @@ const DatabaseManager = () => {
                 </button>
                 <button 
                   onClick={handleClear}
-                  disabled={clearMutation.isLoading || !password}
+                  disabled={clearMutation.isPending || !password}
                   className="flex-1 h-11 bg-[#dc2626] text-white rounded-xl font-[600] hover:bg-[#b91c1c] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  {clearMutation.isLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                  {clearMutation.isLoading ? "Bajarilmoqda..." : "O'chirish"}
+                  {clearMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                  {clearMutation.isPending ? "Bajarilmoqda..." : "O'chirish"}
                 </button>
               </div>
             </div>

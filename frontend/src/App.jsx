@@ -66,6 +66,7 @@ import ShiftModal from './components/ShiftModal';
 import { Toaster } from 'react-hot-toast';
 import { BounceLoader } from 'react-spinners';
 import OnboardingTour from './components/OnboardingTour';
+import DialogHost from './components/DialogHost';
 
 // ─── ShiftGuard — smena tizimi yoqilgan bo'lsagina ishlaydi ─────────────────
 // shiftEnabled = false → smena tekshiruvi yo'q, foydalanuvchi to'g'ri o'tadi
@@ -129,7 +130,7 @@ const AuthenticatedLayout = ({ children }) => {
         {/* Mobile Top Bar */}
         <header className="h-14 border-b border-subtle bg-surface flex items-center justify-between px-3 md:hidden shrink-0 z-30 relative shadow-sm">
           <div className="flex items-center gap-1.5">
-            <button 
+            <button aria-label="Menyuni ochish" title="Menyuni ochish" 
               onClick={() => setSidebarOpen(true)}
               className="w-10 h-10 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle active:bg-raised active:scale-95 rounded-xl transition-all duration-200"
             >
@@ -338,11 +339,12 @@ function App() {
                 background: 'var(--bg-overlay)',
                 color: 'var(--text-primary)',
                 border: '1px solid var(--border-default)',
-                borderRadius: '6px',
+                borderRadius: '14px',
                 fontSize: '13px',
+                fontWeight: 500,
                 fontFamily: '"Space Grotesk", sans-serif',
-                padding: '10px 14px',
-                boxShadow: 'none',
+                padding: '12px 16px',
+                boxShadow: '0 12px 32px -12px rgba(0,0,0,0.25), 0 2px 6px -2px rgba(0,0,0,0.08)',
                 maxWidth: '360px',
               },
               success: {
@@ -355,6 +357,7 @@ function App() {
               },
             }}
           />
+          <DialogHost />
           <PwaInstallBanner />
           <PwaUpdater />
           <PushNotificationBanner />

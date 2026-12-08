@@ -8,6 +8,7 @@ import { useCart } from '../contexts/CartContext';
 import CustomSelect from '../components/CustomSelect';
 import CheckViewModal from '../components/CheckViewModal';
 import ReturnModal from '../components/ReturnModal';
+import Button from '../components/ui/Button';
 
 const OrdersPage = () => {
   const { setCartOpen } = useCart();
@@ -88,15 +89,10 @@ const OrdersPage = () => {
           </div>
 
           {/* Action Button */}
-          <button 
-            id="tour-new-order"
-            onClick={() => setCartOpen(true)}
-            className="h-9 sm:h-[44px] px-3 sm:px-6 bg-accent text-inverse rounded-xl sm:rounded-2xl text-[13px] sm:text-[14px] font-[600] hover:bg-accent-hover active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-lg shadow-accent/20"
-          >
-            <Plus className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2} /> 
+          <Button id="tour-new-order" icon={Plus} className="sm:h-[44px] sm:px-6 sm:text-[14px]" onClick={() => setCartOpen(true)}>
             <span className="hidden sm:inline">Yangi buyurtma</span>
             <span className="sm:hidden">Yangi</span>
-          </button>
+          </Button>
         </div>
 
         {/* Filter Bar */}

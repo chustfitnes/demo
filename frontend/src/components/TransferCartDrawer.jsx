@@ -117,7 +117,7 @@ const TransferCartDrawer = () => {
               <div className="text-13 text-secondary font-[500] mt-0.5">{transferItems.length} ta mahsulot</div>
             </div>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={() => setIsTransferOpen(false)} 
             className="w-9 h-9 flex items-center justify-center text-tertiary hover:text-primary hover:bg-subtle rounded-full transition-colors"
           >
@@ -184,7 +184,7 @@ const TransferCartDrawer = () => {
                   </div>
                 </div>
 
-                <button 
+                <button aria-label="O'chirish" title="O'chirish" 
                   onClick={() => removeFromTransfer(item.product._id, item.unit)}
                   className="absolute top-3 right-3 text-tertiary hover:text-red-500 hover:bg-red-50 p-1.5 rounded-lg transition-colors opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                 >

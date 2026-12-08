@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X, ShoppingBag, Trash2, Plus, Minus, CreditCard, User, MapPin, Calendar, FileText, Search, ChevronDown } from 'lucide-react';
+import { X, Check, ShoppingBag, Trash2, Plus, Minus, CreditCard, User, MapPin, Calendar, FileText, Search, ChevronDown } from 'lucide-react';
 import { useCart } from '../contexts/CartContext';
 import { useCustomers, useCreateCustomer } from '../hooks/useCustomers';
 import { useWarehouses } from '../hooks/useWarehouses';
@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { haptics } from '../utils/haptics';
 import ConfirmModal from './ConfirmModal';
 import CheckViewModal from './CheckViewModal';
+import Button from './ui/Button';
 
 const CartDrawer = () => {
   const navigate = useNavigate();
@@ -233,7 +234,7 @@ const CartDrawer = () => {
             <ShoppingBag className="w-5 h-5 text-accent" />
             <h2 className="text-15 font-[600] text-primary">Savat & Rasmiylashtirish</h2>
           </div>
-          <button 
+          <button aria-label="Savatni yopish" title="Savatni yopish" 
             onClick={() => setCartOpen(false)} 
             className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors"
             type="button"
@@ -249,16 +250,15 @@ const CartDrawer = () => {
               <ShoppingBag className="w-12 h-12 text-tertiary mb-3 animate-bounce" strokeWidth={1.2} />
               <h3 className="text-15 font-[500] text-secondary">Savat bo'sh</h3>
               <p className="text-13 text-tertiary mt-1">Katalog bo'limidan mahsulot qo'shing.</p>
-              <button 
+              <Button
+                className="mt-4"
                 onClick={() => {
                   setCartOpen(false);
                   navigate('/products');
                 }}
-                className="mt-4 px-4 py-2 bg-accent hover:bg-accent-hover text-inverse rounded-md text-13 font-[500] transition-colors"
-                type="button"
               >
                 Katalogga qaytish
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -326,7 +326,7 @@ const CartDrawer = () => {
                       {/* Stepper and Delete */}
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="flex items-center bg-subtle/50 border border-subtle rounded-[10px] h-[34px] p-1 shadow-sm select-none">
-                          <button
+                          <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
                             type="button"
                             onClick={() => {
                               if (item.quantity === 1) {
@@ -357,7 +357,7 @@ const CartDrawer = () => {
                             }}
                             className="w-10 h-full text-center text-[15px] bg-transparent border-0 outline-none text-primary font-[700] focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
-                          <button
+                          <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
                             type="button"
                             onClick={() => updateCartQuantity(item.product, item.unit, item.quantity + 1)}
                             className="w-7 h-full rounded-md flex items-center justify-center text-secondary hover:text-primary hover:bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.05)] active:scale-95 transition-all cursor-pointer bg-surface/50 border border-transparent hover:border-subtle"
@@ -366,7 +366,7 @@ const CartDrawer = () => {
                           </button>
                         </div>
 
-                        <button
+                        <button aria-label="Savatdan o'chirish" title="Savatdan o'chirish"
                           type="button"
                           onClick={() => {
                             setConfirmAction({
@@ -660,11 +660,15 @@ const CartDrawer = () => {
             </div>
             
             <div className="flex gap-3">
-              <button 
+              <Button
+                variant="danger-soft"
+                size="lg"
+                icon={Trash2}
+                disabled={submitting}
                 onClick={() => {
                   setConfirmAction({
                     title: "Savatni tozalash",
-                    message: "Rostdan o'chirishni istaysizmi?",
+                    message: "Savatdagi barcha mahsulotlar olib tashlanadi.",
                     confirmText: "Tozalash",
                     isDanger: true,
                     onConfirm: () => {
@@ -673,21 +677,21 @@ const CartDrawer = () => {
                     }
                   });
                 }}
-                className="h-9 px-4 rounded-md text-13 font-[500] text-state-danger-text border border-state-danger-border bg-state-danger-bg hover:opacity-90 active:scale-95 transition-all"
-                type="button"
-                disabled={submitting}
               >
-                Tozalash
-              </button>
-              
-              <button 
-                onClick={handleSubmit} 
-                disabled={submitting || createOrderMutation.isPending}
-                className="flex-1 h-9 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover active:scale-[0.98] transition-all flex items-center justify-center disabled:opacity-50"
-                type="submit"
+                <span className="hidden sm:inline">Tozalash</span>
+              </Button>
+
+              <Button
+                variant="primary"
+                size="lg"
+                className="flex-1"
+                icon={Check}
+                haptic="medium"
+                loading={submitting || createOrderMutation.isPending}
+                onClick={handleSubmit}
               >
-                {submitting || createOrderMutation.isPending ? 'Saqlanmoqda...' : 'Buyurtmani Tasdiqlash'}
-              </button>
+                Buyurtmani tasdiqlash
+              </Button>
             </div>
           </div>
         )}

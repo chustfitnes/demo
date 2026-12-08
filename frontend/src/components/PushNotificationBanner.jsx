@@ -69,7 +69,7 @@ const PushNotificationBanner = () => {
           >
             Yoqish
           </button>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={handleClose}
             className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 rounded-full transition-colors"
           >

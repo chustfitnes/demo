@@ -7,13 +7,17 @@ import { Navigate } from 'react-router-dom';
 import { BounceLoader } from 'react-spinners';
 import CustomSelect from '../components/CustomSelect';
 
+// Rol tekshiruvi alohida o'ramda — hooklar shartsiz chaqirilishi uchun
 const AuditLogPage = () => {
   const { user } = useAuth();
-  
-  // Guard for superadmin/admin
   if (user && !['superadmin', 'admin'].includes(user.role)) {
     return <Navigate to="/dashboard" replace />;
   }
+  return <AuditLogPageContent />;
+};
+
+const AuditLogPageContent = () => {
+  const { user } = useAuth();
 
   const [filters, setFilters] = useState({
     page: 1,

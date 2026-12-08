@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="uz">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
@@ -11,15 +11,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FAFAF9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Professional savdo va ombor boshqaruv tizimi" />
     <meta name="apple-mobile-web-app-title" content="CRM" id="pwa-title" />
     <link rel="apple-touch-icon" href="/logo.png" />
@@ -28,10 +25,10 @@
     <style>
       body {
         margin: 0;
-        background-color: #f3f4f6; /* Fallback light background */
+        background-color: #FAFAF9; /* tokens.css --bg-app bilan bir xil */
       }
       html.dark body {
-        background-color: #000000;
+        background-color: #111110;
       }
       #initial-loader {
         display: flex;
@@ -39,14 +36,15 @@
         align-items: center;
         justify-content: center;
         height: 100vh;
+        height: 100dvh;
         width: 100vw;
-        background-color: #f8fafc;
-        color: #0f172a;
+        background-color: #FAFAF9;
+        color: #0F0F0E;
         font-family: 'Space Grotesk', sans-serif;
       }
       html.dark #initial-loader {
-        background-color: #000000;
-        color: #ffffff;
+        background-color: #111110;
+        color: #EFEDE8;
       }
       .spinner {
         width: 40px;

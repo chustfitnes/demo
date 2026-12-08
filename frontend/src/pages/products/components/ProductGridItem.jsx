@@ -128,7 +128,7 @@ const ProductGridItem = React.forwardRef(({
           {/* Controls: - 1 + va Savatga */}
           <div className="flex gap-1.5 sm:gap-2 items-center w-full" onClick={e => e.stopPropagation()}>
             <div className="flex items-center bg-white/20 backdrop-blur-md border border-white/10 rounded-lg sm:rounded-xl h-8 sm:h-10 p-0.5 sm:p-1 shrink-0">
-              <button
+              <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
                 type="button"
                 disabled={gridRemaining <= 0 || gridQty === '' || gridQty <= 1}
                 onClick={() => handleQtyChange(product._id, (parseInt(gridQty) || 0) - 1, gridRemaining)}
@@ -146,7 +146,7 @@ const ProductGridItem = React.forwardRef(({
                 }}
                 className="w-6 sm:w-8 h-full text-center text-[12px] sm:text-[14px] bg-transparent border-0 outline-none text-white font-[700] p-0"
               />
-              <button
+              <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
                 type="button"
                 disabled={gridRemaining <= 0 || (gridQty !== '' && gridQty >= gridRemaining)}
                 onClick={() => handleQtyChange(product._id, (parseInt(gridQty) || 0) + 1, gridRemaining)}
@@ -331,7 +331,7 @@ const ProductGridItem = React.forwardRef(({
         {/* Row 4: Counter and Cart */}
         <div className="flex gap-1.5 sm:gap-2 items-stretch w-full">
             <div className="flex flex-1 items-center justify-between bg-subtle/50 border border-subtle rounded-[8px] sm:rounded-[10px] h-8 sm:h-10 p-0.5 sm:p-1 shadow-inner select-none min-w-[90px]">
-              <button
+              <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
                 type="button"
                 disabled={gridRemaining <= 0 || gridQty === '' || gridQty <= 1}
                 onClick={() => handleQtyChange(product._id, (parseInt(gridQty) || 0) - 1, gridRemaining)}
@@ -349,7 +349,7 @@ const ProductGridItem = React.forwardRef(({
                 }}
                 className="w-6 sm:w-10 flex-1 h-full text-center text-[12px] sm:text-[14px] bg-transparent border-0 outline-none text-primary font-[600] font-mono focus:ring-0 disabled:opacity-40 disabled:cursor-not-allowed [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
-              <button
+              <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
                 type="button"
                 disabled={gridRemaining <= 0 || (gridQty !== '' && gridQty >= gridRemaining)}
                 onClick={() => handleQtyChange(product._id, (parseInt(gridQty) || 0) + 1, gridRemaining)}

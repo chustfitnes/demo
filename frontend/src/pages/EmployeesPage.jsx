@@ -8,6 +8,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { createPortal } from 'react-dom';
 import CustomSelect from '../components/CustomSelect';
+import { confirmDialog } from '../utils/dialog';
+import Button from '../components/ui/Button';
 
 const ALL_PERMISSIONS = [
   { id: 'manage_products', label: 'Maxsulotlarni boshqarish', desc: 'Katalog, narxlar va qoldiqlarni tahrirlash', icon: Package },
@@ -95,7 +97,7 @@ const UserModal = ({ isOpen, onClose, user, onSubmit, isSubmitting }) => {
           <span className="text-[14px] font-[600] text-primary">
             {user ? 'Xodimni tahrirlash' : 'Yangi xodim'}
           </span>
-          <button type="button" onClick={onClose}
+          <button aria-label="Yopish" title="Yopish" type="button" onClick={onClose}
             className="w-7 h-7 flex items-center justify-center text-tertiary hover:text-primary hover:bg-subtle rounded-md transition-colors">
             <X className="w-[15px] h-[15px]" strokeWidth={1.8} />
           </button>
@@ -208,16 +210,12 @@ const UserModal = ({ isOpen, onClose, user, onSubmit, isSubmitting }) => {
 
         {/* footer */}
         <div className="min-h-[64px] pb-safe px-6 border-t border-subtle flex items-center justify-end gap-3 shrink-0">
-          <button type="button" onClick={onClose}
-            className="h-[40px] px-5 rounded-[10px] text-[13.5px] font-[500] text-secondary border border-default hover:bg-subtle transition-colors cursor-pointer">
-            Bekor
-          </button>
-          <button type="submit" form="user-form" disabled={isSubmitting}
-            className="h-[40px] px-6 rounded-[10px] text-[13.5px] font-[600] text-inverse bg-accent hover:bg-accent-hover transition-all disabled:opacity-40 cursor-pointer flex items-center gap-2 active:scale-95">
-            {isSubmitting
-              ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /><span>Saqlanmoqda...</span></>
-              : 'Saqlash'}
-          </button>
+          <Button variant="secondary" onClick={onClose}>
+            Bekor qilish
+          </Button>
+          <Button type="submit" form="user-form" loading={isSubmitting} haptic="medium">
+            Saqlash
+          </Button>
         </div>
       </div>
     </div>,
@@ -246,13 +244,17 @@ const SkeletonCard = () => (
 );
 
 /* ── Main Page ── */
+// Rol tekshiruvi alohida komponentda: avval hooklardan oldin `return` qilinardi,
+// bu React hook tartibini buzib, rol o'zgarganda sahifani yiqitishi mumkin edi.
 const EmployeesPage = () => {
   const { user: currentUser } = useAuth();
-
   if (currentUser && !['superadmin', 'admin'].includes(currentUser.role)) {
     return <Navigate to="/dashboard" replace />;
   }
+  return <EmployeesPageContent />;
+};
 
+const EmployeesPageContent = () => {
   const { data: usersRes, isLoading } = useUsers();
   const { data: whRes } = useWarehouses();
   const createMutation = useCreateUser();
@@ -285,9 +287,14 @@ const EmployeesPage = () => {
     }
   };
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`${name} ismli xodimni o'chirishni tasdiqlaysizmi?`))
-      deleteMutation.mutate(id);
+  const handleDelete = async (id, name) => {
+    const ok = await confirmDialog({
+      title: "Xodimni o'chirish",
+      message: `${name} ismli xodim tizimdan o'chiriladi va endi kira olmaydi.`,
+      confirmText: "O'chirish",
+      isDanger: true,
+    });
+    if (ok) deleteMutation.mutate(id);
   };
 
   const handleExportPDF = () => {
@@ -376,13 +383,10 @@ const EmployeesPage = () => {
                 <Download className="w-4 h-4" />
                 <span className="hidden sm:inline">PDF Yuklash</span>
               </button>
-              <button
-                onClick={() => handleOpenModal()}
-                className="h-9 px-3 sm:px-4 bg-accent hover:bg-accent-hover text-inverse rounded-lg text-[13px] font-[600] flex items-center gap-2 transition-colors shrink-0">
-                <Plus className="w-4 h-4" />
+              <Button icon={Plus} onClick={() => handleOpenModal()}>
                 <span className="hidden sm:inline">Xodim qo'shish</span>
                 <span className="sm:hidden">Qo'shish</span>
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -426,10 +430,9 @@ const EmployeesPage = () => {
                   ? 'Qidiruv bo\'yicha hech narsa topilmadi' 
                   : 'Birinchi xodimni qo\'shish uchun tugmani bosing'}
               </p>
-              <button onClick={() => handleOpenModal()}
-                className="h-8 px-4 border border-default rounded-lg text-[13px] font-[500] text-secondary hover:text-primary hover:border-default transition-colors">
+              <Button variant="secondary" size="sm" icon={Plus} onClick={() => handleOpenModal()}>
                 Xodim qo'shish
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

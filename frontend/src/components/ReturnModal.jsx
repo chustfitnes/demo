@@ -121,7 +121,7 @@ const ReturnModal = ({ isOpen, onClose, order, initialType = 'standard' }) => {
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Yopish" title="Yopish"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center bg-subtle text-secondary hover:bg-raised hover:text-primary transition-all shrink-0"
           >
@@ -196,7 +196,7 @@ const ReturnModal = ({ isOpen, onClose, order, initialType = 'standard' }) => {
                     {isDefective ? 'Brak miqdori:' : 'Qaytarish miqdori:'}
                   </span>
                   <div className="flex items-center gap-0 ml-auto border border-default rounded-xl overflow-hidden">
-                    <button
+                    <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
                       type="button"
                       onClick={() => decrement(item.product)}
                       disabled={item.returnQuantity <= 0}
@@ -213,7 +213,7 @@ const ReturnModal = ({ isOpen, onClose, order, initialType = 'standard' }) => {
                       className="w-14 h-10 text-center text-14 font-[700] font-mono bg-surface text-primary outline-none border-x border-default"
                       placeholder="0"
                     />
-                    <button
+                    <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
                       type="button"
                       onClick={() => increment(item.product)}
                       disabled={item.returnQuantity >= item.maxQuantity}

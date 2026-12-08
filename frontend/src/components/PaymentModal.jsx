@@ -6,6 +6,7 @@ import { useOrders } from '../hooks/useOrders';
 import { formatUZS } from '../utils/format';
 import toast from 'react-hot-toast';
 import CustomSelect from './CustomSelect';
+import Button from './ui/Button';
 
 const PaymentModal = ({ isOpen, onClose, customerId = null, customerName = '', totalDebt = 0 }) => {
   const createMutation = useCreatePayment();
@@ -79,7 +80,7 @@ const PaymentModal = ({ isOpen, onClose, customerId = null, customerName = '', t
           <h2 className="text-15 font-[600] text-primary flex items-center gap-2">
             <Banknote className="w-[18px] h-[18px] text-tertiary" strokeWidth={1.5} /> To'lov qabul qilish
           </h2>
-          <button type="button" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors cursor-pointer">
+          <button aria-label="Yopish" title="Yopish" type="button" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors cursor-pointer">
             <X className="w-[16px] h-[16px]" strokeWidth={1.5} />
           </button>
         </div>
@@ -125,17 +126,12 @@ const PaymentModal = ({ isOpen, onClose, customerId = null, customerName = '', t
         </form>
 
         <div className="min-h-[64px] pb-safe px-5 sm:px-6 border-t border-subtle flex items-center justify-end gap-3 shrink-0 bg-surface">
-          <button type="button" onClick={onClose} className="h-9 px-4 rounded-md text-13 font-[500] text-primary border border-default hover:bg-subtle transition-colors cursor-pointer">
+          <Button variant="secondary" onClick={onClose}>
             Bekor qilish
-          </button>
-          <button type="submit" form="payment-form" disabled={createMutation.isPending} className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover transition-colors disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2">
-            {createMutation.isPending ? (
-              <>
-                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                <span>Tasdiqlanmoqda...</span>
-              </>
-            ) : 'Tasdiqlash'}
-          </button>
+          </Button>
+          <Button type="submit" form="payment-form" loading={createMutation.isPending} haptic="medium">
+            Tasdiqlash
+          </Button>
         </div>
       </div>
     </div>,
