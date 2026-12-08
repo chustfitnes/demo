@@ -60,7 +60,7 @@ const ProductHistoryDrawer = ({ isOpen, onClose, product }) => {
               </span>
             </div>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={onClose} 
             className="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 flex items-center justify-center text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-all shrink-0 cursor-pointer"
           >

@@ -11,14 +11,19 @@ import { usePushNotifications } from '../hooks/usePushNotifications';
 import DatabaseManager from '../components/DatabaseManager';
 import { useBranding } from '../contexts/BrandingContext';
 import CategorySettings from './components/CategorySettings';
+import { confirmDialog } from '../utils/dialog';
 
+// Rol tekshiruvi alohida o'ramda — hooklar shartsiz chaqirilishi uchun
 const SettingsPage = () => {
   const { user } = useAuth();
-  
-  // Guard for superadmin/admin
   if (user && !['superadmin', 'admin'].includes(user.role)) {
     return <Navigate to="/dashboard" replace />;
   }
+  return <SettingsPageContent />;
+};
+
+const SettingsPageContent = () => {
+  const { user } = useAuth();
 
   const { data: settingsRes, isLoading } = useSettings();
   const updateSettingsMutation = useUpdateSettings();
@@ -150,7 +155,8 @@ const SettingsPage = () => {
   };
 
   const handleLogoDelete = async () => {
-    if (!window.confirm('Logoni o\'chirishni tasdiqlaysizmi?')) return;
+    const ok = await confirmDialog({ title: "Logoni o'chirish", message: "Do'kon logotipi o'chiriladi. Davom etasizmi?", confirmText: "O'chirish", isDanger: true });
+    if (!ok) return;
     setIsDeletingLogo(true);
     try {
       await deleteBrandingLogo();
@@ -536,11 +542,11 @@ const SettingsPage = () => {
 
               <button 
                 onClick={handleSave}
-                disabled={updateSettingsMutation.isLoading}
+                disabled={updateSettingsMutation.isPending}
                 className="mt-6 h-[42px] px-6 bg-accent text-inverse rounded-xl text-14 font-[500] hover:bg-accent-hover active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50 shadow-sm w-fit"
               >
                 <Save className="w-[18px] h-[18px]" strokeWidth={1.5} /> 
-                {updateSettingsMutation.isLoading ? 'Saqlanmoqda...' : 'Saqlash'}
+                {updateSettingsMutation.isPending ? 'Saqlanmoqda...' : 'Saqlash'}
               </button>
             </div>
           </div>
@@ -862,14 +868,14 @@ const SettingsPage = () => {
                         <div className="flex items-center gap-2">
                           <button 
                             onClick={() => approveTg.mutate(sub._id)}
-                            disabled={approveTg.isLoading}
+                            disabled={approveTg.isPending}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-state-success-bg text-state-success-text rounded-lg hover:opacity-90 active:scale-95 transition-all text-13 font-[600]"
                           >
                             <CheckCircle className="w-4 h-4" /> Ruxsat
                           </button>
                           <button 
                             onClick={() => rejectTg.mutate(sub._id)}
-                            disabled={rejectTg.isLoading}
+                            disabled={rejectTg.isPending}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-state-danger-bg text-state-danger-text rounded-lg hover:opacity-90 active:scale-95 transition-all text-13 font-[600]"
                           >
                             <XCircle className="w-4 h-4" /> Rad etish
@@ -898,12 +904,11 @@ const SettingsPage = () => {
                           <div className="text-12 text-tertiary">ID: {sub.chatId}</div>
                         </div>
                         <button 
-                          onClick={() => {
-                            if(window.confirm("Ruxsatni bekor qilib, o'chirib yuborasizmi?")) {
-                              rejectTg.mutate(sub._id);
-                            }
+                          onClick={async () => {
+                            const ok = await confirmDialog({ title: "Telegram ruxsatini bekor qilish", message: "Bu foydalanuvchi endi bot xabarlarini olmaydi. O'chirasizmi?", confirmText: "O'chirish", isDanger: true });
+                            if (ok) rejectTg.mutate(sub._id);
                           }}
-                          disabled={rejectTg.isLoading}
+                          disabled={rejectTg.isPending}
                           className="px-3 py-1.5 bg-app text-state-danger-text border border-state-danger-border rounded-lg hover:bg-state-danger-bg active:scale-95 transition-all text-13 font-[600]"
                         >
                           O'chirish

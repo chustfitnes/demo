@@ -11,6 +11,7 @@ import { formatUZS } from '../utils/format';
 import toast from 'react-hot-toast';
 import { haptics } from '../utils/haptics';
 import ConfirmModal from '../components/ConfirmModal';
+import Button from '../components/ui/Button';
 
 const QuickReturnPage = () => {
   // Mode: 'standard' (Oddiy vozvrat) | 'defective' (Brak vozvrat)
@@ -517,9 +518,9 @@ const QuickReturnPage = () => {
                         <div className="text-14 font-[600] text-primary">{p.brand || p.artikul}</div>
                         <div className="text-12 text-tertiary font-mono">{p.artikul} • {formatUZS(p.pricePerRoll)}/{p.unit || 'rl'}</div>
                       </div>
-                      <button className="w-8 h-8 rounded-full bg-accent/10 text-accent flex items-center justify-center pointer-events-none">
+                      <span aria-hidden="true" className="w-8 h-8 rounded-full bg-subtle text-primary flex items-center justify-center">
                         <Plus className="w-4 h-4" />
-                      </button>
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -573,7 +574,7 @@ const QuickReturnPage = () => {
                 
                 <div className="flex items-center gap-3 shrink-0">
                   <div className="flex items-center bg-subtle/60 border border-subtle rounded-xl h-9 p-1">
-                    <button
+                    <button aria-label="Miqdorni kamaytirish" title="Miqdorni kamaytirish"
                       type="button"
                       onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
                       className="w-7 h-full rounded flex items-center justify-center text-secondary active:scale-95"
@@ -586,7 +587,7 @@ const QuickReturnPage = () => {
                       onChange={(e) => updateQuantity(item.product._id, parseInt(e.target.value, 10) || 1)}
                       className="w-10 h-full text-center text-[13px] bg-transparent border-0 outline-none font-[700] font-mono text-primary"
                     />
-                    <button
+                    <button aria-label="Miqdorni oshirish" title="Miqdorni oshirish"
                       type="button"
                       onClick={() => updateQuantity(item.product._id, item.quantity + 1)}
                       className="w-7 h-full rounded flex items-center justify-center text-secondary active:scale-95"
@@ -594,7 +595,7 @@ const QuickReturnPage = () => {
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <button
+                  <button aria-label="O'chirish" title="O'chirish"
                     type="button"
                     onClick={() => removeProduct(item.product._id)}
                     className="w-9 h-9 rounded-xl bg-state-danger-bg text-state-danger-text flex items-center justify-center active:scale-95 hover:bg-red-100 transition-all"
@@ -662,30 +663,18 @@ const QuickReturnPage = () => {
       {returnItems.length > 0 && (
         <div className="fixed bottom-[calc(4rem+env(safe-area-inset-bottom))] left-0 right-0 p-3 bg-surface border-t border-subtle z-30 pb-4 shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:pb-3 md:bottom-0">
           <div className="max-w-4xl mx-auto flex items-center gap-3">
-            <button 
-              type="button"
+            <Button
+              variant={isDefective ? 'danger' : 'primary'}
+              size="lg"
+              fullWidth
+              haptic="medium"
+              icon={isDefective ? AlertTriangle : CornerDownLeft}
+              loading={isSubmitting}
+              disabled={isDefective && !reason.trim()}
               onClick={handleSubmit}
-              disabled={isSubmitting || (isDefective && !reason.trim())}
-              className={`w-full h-12 rounded-xl font-[700] text-15 active:scale-[0.98] transition-all flex justify-center items-center gap-2 shadow-sm disabled:opacity-40 ${
-                isDefective
-                  ? 'bg-red-600 text-white hover:bg-red-700'
-                  : 'bg-accent text-inverse hover:bg-accent-hover'
-              }`}
             >
-              {isSubmitting ? (
-                'Saqlanmoqda...'
-              ) : isDefective ? (
-                <>
-                  <AlertTriangle className="w-5 h-5" />
-                  Brakni tasdiqlash ({returnItems.length} ta mahsulot)
-                </>
-              ) : (
-                <>
-                  <CornerDownLeft className="w-5 h-5" />
-                  Vozvratni tasdiqlash ({returnItems.length} ta mahsulot)
-                </>
-              )}
-            </button>
+              {isDefective ? 'Brakni tasdiqlash' : 'Vozvratni tasdiqlash'} ({returnItems.length} ta mahsulot)
+            </Button>
           </div>
         </div>
       )}

@@ -100,7 +100,7 @@ const BarcodeScannerModal = ({ isOpen, onClose, onScan }) => {
               <p className="text-12 text-white/50 mt-0.5 font-[400]">Mahsulot shtrix-kodini qarating</p>
             </div>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center bg-white/5 text-white/60 hover:bg-white/10 hover:text-white transition-all"
           >

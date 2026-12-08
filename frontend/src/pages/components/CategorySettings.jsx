@@ -125,7 +125,7 @@ const CategorySettings = () => {
                     </select>
                   </div>
                 </div>
-                <button 
+                <button aria-label="Kategoriyani o'chirish" title="Kategoriyani o'chirish" 
                   onClick={() => handleRemoveCategory(idx)}
                   className="w-8 h-8 rounded-lg bg-state-danger-bg text-state-danger-text flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity absolute -right-2 -top-2 border border-state-danger-border shadow-sm"
                 >
@@ -161,7 +161,7 @@ const CategorySettings = () => {
                   placeholder="Masalan: dona, ml, kg"
                   className="flex-1 h-[36px] bg-surface border border-subtle hover:border-default focus:border-focus rounded-lg px-3 text-13 font-[500] text-primary outline-none transition-all"
                 />
-                <button 
+                <button aria-label="O'lchov birligini o'chirish" title="O'lchov birligini o'chirish" 
                   onClick={() => handleRemoveUnit(idx)}
                   className="w-8 h-8 rounded-lg text-tertiary hover:bg-state-danger-bg hover:text-state-danger-text flex items-center justify-center transition-colors"
                 >

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus, Sparkles } from 'lucide-react';
+import Button from '../../../components/ui/Button';
 
 const ProductHeader = ({ totalProductsCount, openCreateModal, openAiParser }) => {
   return (
@@ -17,14 +18,9 @@ const ProductHeader = ({ totalProductsCount, openCreateModal, openAiParser }) =>
           <Sparkles className="w-5 h-5 sm:w-4 sm:h-4" strokeWidth={1.5} />
           <span className="hidden sm:inline">AI Parser</span>
         </button>
-        <button 
-          onClick={openCreateModal}
-          className="w-10 h-10 sm:w-auto sm:h-9 sm:px-4 bg-accent text-inverse rounded-full sm:rounded-md text-13 font-[500] hover:bg-accent-hover active:scale-[0.98] transition-all flex items-center justify-center gap-2 shrink-0 shadow-sm"
-          title="Yangi mahsulot qo'shish"
-        >
-          <Plus className="w-5 h-5 sm:w-4 sm:h-4" strokeWidth={1.5} />
+        <Button icon={Plus} label="Yangi mahsulot qo'shish" className="max-sm:w-10 max-sm:px-0" onClick={openCreateModal}>
           <span className="hidden sm:inline">Yangi qo'shish</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

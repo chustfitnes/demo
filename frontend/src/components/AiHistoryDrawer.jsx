@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, Clock, BrainCircuit, AlertCircle, ChevronRight } from 'lucide-react';
 import api from '../api';
+import toast from 'react-hot-toast';
 
 const AiHistoryDrawer = ({ isOpen, onClose, onSelectReport }) => {
   const [history, setHistory] = useState([]);
@@ -40,7 +41,7 @@ const AiHistoryDrawer = ({ isOpen, onClose, onSelectReport }) => {
       }
     } catch (err) {
       console.error(err);
-      alert("Tahlil ma'lumotlarini yuklashda xatolik yuz berdi.");
+      toast.error("Tahlil ma'lumotlarini yuklashda xatolik yuz berdi.");
     }
   };
 
@@ -80,7 +81,7 @@ const AiHistoryDrawer = ({ isOpen, onClose, onSelectReport }) => {
               <p className="text-sm text-secondary">Saqlangan AI xulosalari</p>
             </div>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={onClose}
             className="p-2 text-secondary hover:text-primary hover:bg-subtle rounded-xl transition-colors"
           >

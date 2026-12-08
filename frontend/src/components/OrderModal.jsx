@@ -9,6 +9,7 @@ import { formatUZS, formatQuantity } from '../utils/format';
 import { BounceLoader } from 'react-spinners';
 import CustomSelect from './CustomSelect';
 import toast from 'react-hot-toast';
+import Button from './ui/Button';
 
 const OrderModal = ({ isOpen, onClose }) => {
   const [customerSearch, setCustomerSearch] = useState('');
@@ -153,7 +154,7 @@ const OrderModal = ({ isOpen, onClose }) => {
               <div key={s} className={`w-8 h-1.5 rounded-full ${step >= s ? 'bg-accent' : 'bg-subtle'}`}></div>
             ))}
           </div>
-          <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors">
+          <button aria-label="Yopish" title="Yopish" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors">
             <X className="w-[16px] h-[16px]" strokeWidth={1.5} />
           </button>
         </div>
@@ -289,7 +290,7 @@ const OrderModal = ({ isOpen, onClose }) => {
                         <td className="px-3 py-2"><div className="font-[500] text-primary">{item.productName}</div><div className="text-11 text-secondary font-mono">{item.artikul}</div></td>
                         <td className="px-3 py-2 text-right">{item.quantity} {item.unit}</td>
                         <td className="px-3 py-2 text-right font-mono text-primary font-[500]">{formatUZS(item.subtotal)}</td>
-                        <td className="px-3 py-2"><button type="button" onClick={() => removeItem(idx)} className="text-tertiary hover:text-state-danger-text"><Trash2 className="w-[14px] h-[14px]" strokeWidth={1.5} /></button></td>
+                        <td className="px-3 py-2"><button aria-label="Qatorni o'chirish" title="Qatorni o'chirish" type="button" onClick={() => removeItem(idx)} className="text-tertiary hover:text-state-danger-text"><Trash2 className="w-[14px] h-[14px]" strokeWidth={1.5} /></button></td>
                       </tr>
                     ))}
                   </tbody>
@@ -361,22 +362,22 @@ const OrderModal = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div className="min-h-[64px] pb-safe px-6 border-t border-subtle flex items-center justify-between shrink-0 bg-surface rounded-b-lg">
-          <button type="button" onClick={() => step > 1 ? setStep(step - 1) : onClose()} className="h-9 px-4 rounded-md text-13 font-[500] text-primary border border-default hover:bg-subtle transition-colors">
+          <Button variant="secondary" onClick={() => step > 1 ? setStep(step - 1) : onClose()}>
             {step > 1 ? 'Orqaga' : 'Bekor qilish'}
-          </button>
+          </Button>
           
           {step < 3 ? (
-            <button type="button" onClick={() => {
+            <Button onClick={() => {
                 if (step === 1 && (!formData.customer || !formData.warehouse)) return toast.error("Mijoz va skladni tanlang");
                 if (step === 2 && formData.items.length === 0) return toast.error("Mahsulot qo'shing");
                 setStep(step + 1);
-              }} className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover transition-colors">
+              }}>
               Keyingisi
-            </button>
+            </Button>
           ) : (
-            <button onClick={handleSubmit} disabled={submitting || createOrderMutation.isLoading} className="h-9 px-4 rounded-md text-13 font-[500] text-inverse bg-accent hover:bg-accent-hover transition-colors disabled:opacity-50">
-              {submitting || createOrderMutation.isLoading ? 'Saqlanmoqda...' : 'Tasdiqlash'}
-            </button>
+            <Button onClick={handleSubmit} loading={submitting || createOrderMutation.isPending} haptic="medium">
+              Tasdiqlash
+            </Button>
           )}
         </div>
       </div>

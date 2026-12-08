@@ -11,6 +11,7 @@ import ConfirmModal from '../components/ConfirmModal';
 import CustomSelect from '../components/CustomSelect';
 import { formatUZS, formatDate } from '../utils/format';
 import toast from 'react-hot-toast';
+import Button from '../components/ui/Button';
 
 const CustomersPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -100,14 +101,9 @@ const CustomersPage = () => {
             <h1 className="text-28 font-[600] tracking-[-0.03em] text-primary">Mijozlar</h1>
             <p className="text-14 text-secondary mt-1">Jami {totalCustomersCount} ta mijoz</p>
           </div>
-          <button 
-            id="tour-new-customer"
-            onClick={openCreateModal}
-            className="w-10 h-10 sm:w-auto sm:h-[42px] sm:px-5 bg-accent text-inverse rounded-full text-[14px] font-[500] hover:bg-accent-hover active:scale-95 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer shadow-sm"
-          >
-            <Plus className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          <Button id="tour-new-customer" icon={Plus} label="Yangi mijoz" className="max-sm:w-10 max-sm:px-0 sm:h-[42px] sm:px-5" onClick={openCreateModal}>
             <span className="hidden sm:inline">Yangi mijoz</span>
-          </button>
+          </Button>
         </div>
 
         <div className="flex gap-2 sm:gap-3 items-center mb-[24px] shrink-0 w-full relative z-20">
@@ -310,7 +306,7 @@ const CustomerSidePanel = ({ customer, onClose, onEdit, onDelete, onPayment, tab
             )}
           </div>
         </div>
-        <button onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors shrink-0">
+        <button aria-label="Yopish" title="Yopish" onClick={onClose} className="w-8 h-8 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded transition-colors shrink-0">
           <X className="w-[16px] h-[16px]" strokeWidth={1.5} />
         </button>
       </div>

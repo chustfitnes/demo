@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDebtors } from '../hooks/useCustomers';
 import PaymentModal from '../components/PaymentModal';
 import DebtHistoryDrawer from '../components/DebtHistoryDrawer';
+import Button from '../components/ui/Button';
 
 const formatUSD = (val) => {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val || 0);
@@ -281,18 +282,19 @@ const DebtPage = () => {
                           {debtor.phone}
                         </div>
                         <div className="flex items-center gap-2">
-                           <button 
+                           <button aria-label="To'lovlar tarixi" title="To'lovlar tarixi" 
                              onClick={() => setHistoryDrawerData(debtor)}
                              className="w-9 h-9 rounded-full bg-surface border border-default text-secondary hover:text-primary hover:border-subtle hover:bg-raised flex items-center justify-center transition-all shadow-sm"
                            >
                              <Clock className="w-[16px] h-[16px]" strokeWidth={2} />
                            </button>
-                           <button 
+                           <Button
+                             size="sm"
+                             iconRight={ChevronRight}
                              onClick={() => setPaymentModalData({ customerId: debtor._id, customerName: debtor.name, totalDebt: currentDebt })}
-                             className="h-9 px-4 rounded-full text-13 font-[600] bg-primary text-inverse hover:opacity-90 transition-colors flex items-center gap-1.5 active:scale-95 shadow-md shadow-primary/20"
                            >
-                             To'lov <ChevronRight className="w-[14px] h-[14px]" strokeWidth={2} />
-                           </button>
+                             To'lov
+                           </Button>
                         </div>
                       </div>
                     </div>

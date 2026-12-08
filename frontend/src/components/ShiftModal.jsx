@@ -4,6 +4,7 @@ import { useStartShift, useCloseShift } from '../hooks/useShifts';
 import { formatUZS } from '../utils/format';
 import { LogIn, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Button from './ui/Button';
 
 const ShiftModal = ({ isOpen, mode = 'start', currentShift, onClose }) => {
   const startMutation = useStartShift();
@@ -140,25 +141,20 @@ const ShiftModal = ({ isOpen, mode = 'start', currentShift, onClose }) => {
 
           <div className="pt-2 flex gap-3 pb-safe">
             {onClose && (
-              <button 
-                type="button"
-                onClick={onClose}
-                className="flex-1 h-12 rounded-full text-13 font-[600] text-primary bg-surface border hover:bg-subtle transition-all"
-              >
+              <Button variant="secondary" size="lg" className="flex-1" onClick={onClose}>
                 Bekor qilish
-              </button>
+              </Button>
             )}
-            <button 
+            <Button
               type="submit"
-              disabled={isLoading}
-              className={`flex-[2] h-12 rounded-full text-14 font-[600] text-inverse transition-all flex items-center justify-center gap-2 ${
-                isStart ? 'bg-accent' : 'bg-state-danger-text text-white'
-              } disabled:opacity-50`}
+              size="lg"
+              className="flex-[2]"
+              variant={isStart ? 'primary' : 'danger'}
+              haptic="medium"
+              loading={isLoading}
             >
-              {isLoading ? (
-                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (isStart ? 'Smenani ochish' : 'Smenani yopish')}
-            </button>
+              {isStart ? 'Smenani ochish' : 'Smenani yopish'}
+            </Button>
           </div>
         </form>
       </div>

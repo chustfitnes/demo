@@ -44,7 +44,7 @@ const CompareModal = ({ isOpen, onClose, product }) => {
               <p className="text-[13px] text-tertiary">Tumanlar bo'yicha solishtirish</p>
             </div>
           </div>
-          <button 
+          <button aria-label="Yopish" title="Yopish" 
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-surface border border-subtle flex items-center justify-center text-secondary hover:text-primary hover:bg-raised transition-all active:scale-95"
           >

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Clock, Edit2, Trash2, MoreVertical, CreditCard, Banknote, Calendar } from 'lucide-react';
 import { useCustomerPayments, useDeletePayment, useUpdatePayment } from '../hooks/usePayments';
 import { formatUZS } from '../utils/format';
+import { confirmDialog, choiceDialog } from '../utils/dialog';
 
 const DebtHistoryDrawer = ({ isOpen, onClose, customer, onMakePayment }) => {
   const { data: paymentsRes, isLoading } = useCustomerPayments(customer?._id);
@@ -29,20 +30,32 @@ const DebtHistoryDrawer = ({ isOpen, onClose, customer, onMakePayment }) => {
     return true;
   });
 
-  const handleDelete = (id) => {
-    if (window.confirm("Bu to'lovni o'chirishga ishonchingiz komilmi?")) {
-      deleteMutation.mutate(id);
-      setMenuOpenId(null);
-    }
+  const handleDelete = async (id) => {
+    setMenuOpenId(null);
+    const ok = await confirmDialog({
+      title: "To'lovni o'chirish",
+      message: "Bu to'lov butunlay o'chiriladi va mijoz qarzi qayta hisoblanadi. Davom etasizmi?",
+      confirmText: "O'chirish",
+      isDanger: true,
+    });
+    if (ok) deleteMutation.mutate(id);
   };
 
-  const handleEdit = (id) => {
-    // Tahrirlash mantig'i: hozircha usulni almashtirish yoki izoh yozish qismi
-    const method = window.prompt("Yangi to'lov usulini kiriting (naqd/karta):");
-    if (method && ['naqd', 'karta'].includes(method.toLowerCase())) {
-      updateMutation.mutate({ id, data: { method: method.toLowerCase() } });
-    }
+  const handleEdit = async (id) => {
     setMenuOpenId(null);
+    const current = payments.find(p => p._id === id)?.method;
+    const method = await choiceDialog({
+      title: "To'lov usulini o'zgartirish",
+      message: "Yangi to'lov usulini tanlang",
+      value: current,
+      options: [
+        { value: 'naqd', label: 'Naqd' },
+        { value: 'karta', label: 'Karta' },
+      ],
+    });
+    if (method && method !== current) {
+      updateMutation.mutate({ id, data: { method } });
+    }
   };
 
   return (
@@ -61,7 +74,7 @@ const DebtHistoryDrawer = ({ isOpen, onClose, customer, onMakePayment }) => {
               </span>
             </div>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-subtle/50 flex items-center justify-center text-secondary hover:bg-subtle transition-colors">
+          <button aria-label="Yopish" title="Yopish" onClick={onClose} className="w-8 h-8 rounded-full bg-subtle/50 flex items-center justify-center text-secondary hover:bg-subtle transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -159,7 +172,7 @@ const DebtHistoryDrawer = ({ isOpen, onClose, customer, onMakePayment }) => {
                           </span>
                         </div>
                         <div className="relative">
-                          <button onClick={() => setMenuOpenId(menuOpenId === p._id ? null : p._id)} className="w-8 h-8 rounded-full flex items-center justify-center text-tertiary hover:bg-subtle transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                          <button aria-label="Amallar" title="Amallar" onClick={() => setMenuOpenId(menuOpenId === p._id ? null : p._id)} className="w-8 h-8 rounded-full flex items-center justify-center text-tertiary hover:bg-subtle transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
                             <MoreVertical className="w-4 h-4" />
                           </button>
                           {menuOpenId === p._id && (

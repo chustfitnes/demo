@@ -364,7 +364,7 @@ const ProductModal = ({ isOpen, onClose, product = null }) => {
             </h2>
             <p className="text-12 sm:text-13 text-tertiary mt-0.5 sm:mt-1">Barcha ma'lumotlarni bitta oynada to'ldiring</p>
           </div>
-          <button
+          <button aria-label="Yopish" title="Yopish"
             onClick={onClose}
             type="button"
             className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle rounded-xl transition-colors shrink-0 bg-app border border-subtle"
@@ -567,7 +567,7 @@ const ProductModal = ({ isOpen, onClose, product = null }) => {
                       <div key={img.publicId} className="relative aspect-square rounded-xl border border-subtle overflow-hidden group shadow-sm bg-app">
                         <img src={img.url} alt="Product" className="w-full h-full object-cover" />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center">
-                          <button type="button" onClick={() => removeExistingImage(img.publicId)}
+                          <button aria-label="Rasmni o'chirish" title="Rasmni o'chirish" type="button" onClick={() => removeExistingImage(img.publicId)}
                             className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100 shadow-lg cursor-pointer">
                             <Trash2 className="w-4 h-4" strokeWidth={2} />
                           </button>
@@ -579,7 +579,7 @@ const ProductModal = ({ isOpen, onClose, product = null }) => {
                         <img src={URL.createObjectURL(file)} alt="New" className="w-full h-full object-cover" />
                         <div className="absolute top-1.5 right-1.5 bg-accent text-inverse text-[10px] font-[700] px-2 py-0.5 rounded-full leading-tight shadow-sm z-10 backdrop-blur-sm">Yangi</div>
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center z-20">
-                          <button type="button" onClick={() => removeNewImage(idx)}
+                          <button aria-label="Rasmni o'chirish" title="Rasmni o'chirish" type="button" onClick={() => removeNewImage(idx)}
                             className="w-8 h-8 bg-red-500 hover:bg-red-600 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all scale-75 group-hover:scale-100 shadow-lg cursor-pointer">
                             <Trash2 className="w-4 h-4" strokeWidth={2} />
                           </button>

@@ -100,7 +100,7 @@ const PwaInstallBanner = () => {
             >
               O'rnatish
             </button>
-            <button 
+            <button aria-label="Yopish" title="Yopish" 
               onClick={handleClose}
               className="p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 rounded-full transition-colors shrink-0"
             >
@@ -116,7 +116,7 @@ const PwaInstallBanner = () => {
           
           <div className="bg-white dark:bg-[#1C1C1E] w-full max-w-sm rounded-[32px] p-6 shadow-2xl flex flex-col items-center text-center relative slide-in-from-bottom-10 md:slide-in-from-bottom-0 md:zoom-in-95">
             
-            <button 
+            <button aria-label="Yopish" title="Yopish" 
               onClick={() => setShowIosGuide(false)}
               className="absolute top-4 right-4 p-2 bg-gray-100 dark:bg-white/10 text-gray-500 hover:text-gray-700 rounded-full transition-colors"
             >

@@ -773,7 +773,7 @@ const ReportsPage = () => {
                 Jami <strong className="text-primary">{filteredProducts.length}</strong> tadan <strong className="text-primary">{(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredProducts.length)}</strong> ko'rsatilmoqda
               </span>
               <div className="flex items-center gap-1">
-                <button
+                <button aria-label="Oldingi sahifa" title="Oldingi sahifa"
                   onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                   disabled={currentPage === 1}
                   className="w-7 h-7 flex items-center justify-center rounded border border-subtle bg-surface text-secondary hover:bg-raised disabled:opacity-40 transition-colors"
@@ -805,7 +805,7 @@ const ReportsPage = () => {
                   })}
                 </div>
 
-                <button
+                <button aria-label="Keyingi sahifa" title="Keyingi sahifa"
                   onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                   disabled={currentPage === totalPages}
                   className="w-7 h-7 flex items-center justify-center rounded border border-subtle bg-surface text-secondary hover:bg-raised disabled:opacity-40 transition-colors"

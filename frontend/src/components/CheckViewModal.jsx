@@ -6,26 +6,35 @@ import { useBranding } from '../contexts/BrandingContext';
 import { sendOrderReceiptToTelegram } from '../api';
 import toast from 'react-hot-toast';
 
-const CheckViewModal = ({ isOpen, onClose, order }) => {
-  if (!isOpen || !order) return null;
+const AUTO_CLOSE_MS = 4000;
 
+// Hooklar shartsiz chaqirilishi uchun tekshiruv alohida o'ramda
+const CheckViewModal = (props) => {
+  if (!props.isOpen || !props.order) return null;
+  return <CheckViewModalContent {...props} />;
+};
+
+const CheckViewModalContent = ({ isOpen, onClose, order }) => {
   const receiptRef = useRef(null);
   const { branding } = useBranding();
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+  // Foydalanuvchi chekka tegsa (chop etish, saqlash, yuborish...) avto-yopish to'xtaydi.
+  // Avval oyna 4 soniyada tugma bosilayotgan paytda ham yopilib ketardi.
+  const [autoClose, setAutoClose] = useState(true);
+  const stopAutoClose = () => setAutoClose(false);
 
   useEffect(() => {
-    let timer;
-    if (isOpen) {
-      // 4 soniyadan keyin oynani avtomatik yopamiz (rasm chizishni kutmasdan)
-      timer = setTimeout(() => {
-        if (onClose) onClose();
-      }, 4000);
-    }
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [isOpen, onClose]);
+    if (!isOpen || !autoClose || saving || sending) return;
+    const timer = setTimeout(() => onClose?.(), AUTO_CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [isOpen, onClose, autoClose, saving, sending]);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const handleManualSend = async () => {
     if (!receiptRef.current) return;
@@ -105,7 +114,20 @@ const CheckViewModal = ({ isOpen, onClose, order }) => {
       }`}>
         
         {/* Paper Receipt */}
-        <div className="bg-white text-gray-900 w-full max-w-[360px] max-h-[95dvh] sm:max-h-[90dvh] shadow-2xl rounded-xl overflow-hidden flex flex-col pointer-events-auto print:shadow-none print:w-[80mm] print:max-w-none print:rounded-none">
+        <div
+          onPointerDown={stopAutoClose}
+          onWheel={stopAutoClose}
+          className="relative bg-white text-gray-900 w-full max-w-[360px] max-h-[95dvh] sm:max-h-[90dvh] shadow-2xl rounded-xl overflow-hidden flex flex-col pointer-events-auto animate-in fade-in zoom-in-95 duration-300 print:shadow-none print:w-[80mm] print:max-w-none print:rounded-none"
+        >
+          {/* Avto-yopish indikatori: chekka tegilsa yo'qoladi */}
+          {autoClose && (
+            <div className="absolute top-0 left-0 right-0 h-[3px] bg-gray-200/60 z-10 print:hidden" aria-hidden="true">
+              <div
+                className="h-full bg-green-600 origin-left"
+                style={{ animation: `receipt-countdown ${AUTO_CLOSE_MS}ms linear forwards` }}
+              />
+            </div>
+          )}
           
           {/* Action Bar (Hidden in Print) */}
           <div className="flex items-center justify-between p-3 bg-gray-100 border-b border-gray-200 print:hidden shrink-0">
@@ -137,7 +159,7 @@ const CheckViewModal = ({ isOpen, onClose, order }) => {
               >
                 <Printer className="w-4 h-4" />
               </button>
-              <button 
+              <button aria-label="Yopish" title="Yopish" 
                 onClick={onClose}
                 className="p-1.5 text-gray-500 hover:bg-gray-200 rounded-lg transition-colors"
               >

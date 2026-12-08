@@ -5,20 +5,14 @@ import './styles/tokens.css'
 import './index.css'
 import App from './App.jsx'
 
-// Disable multi-touch zoom and double-tap zoom
+// Ko'p barmoqli (pinch) zoomni bloklash.
+// Eslatma: avval bu yerda "touchend" ni 300ms ichida preventDefault qiluvchi kod bor
+// edi — u ketma-ket tez bosishlarni (masalan "+" tugmasini 2 marta) yutib yuborardi.
+// Double-tap zoom endi CSS dagi `touch-action: manipulation` orqali o'chirilgan.
 document.addEventListener('touchstart', function(event) {
   if (event.touches.length > 1) {
     event.preventDefault();
   }
-}, { passive: false });
-
-let lastTouchEnd = 0;
-document.addEventListener('touchend', function(event) {
-  const now = (new Date()).getTime();
-  if (now - lastTouchEnd <= 300) {
-    event.preventDefault();
-  }
-  lastTouchEnd = now;
 }, { passive: false });
 
 const queryClient = new QueryClient({
@@ -26,6 +20,7 @@ const queryClient = new QueryClient({
     queries: {
       refetchOnWindowFocus: false,
       staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
     },
   },
 })

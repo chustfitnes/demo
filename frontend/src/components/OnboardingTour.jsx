@@ -6,12 +6,16 @@ const STATUS = ReactJoyrideModule.STATUS;
 
 import { useAuth } from '../contexts/AuthContext';
 
+// Faqat tizimga kirgan foydalanuvchi uchun. Tekshiruv o'ramda — aks holda
+// chiqish (logout) paytida hook tartibi buzilib, ilova yiqilishi mumkin edi.
 const OnboardingTour = () => {
   const { user } = useAuth();
-  
-  // Only show if user is logged in
   if (!user) return null;
+  return <OnboardingTourContent />;
+};
 
+const OnboardingTourContent = () => {
+  const { user } = useAuth();
   const [run, setRun] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
